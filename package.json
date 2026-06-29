@@ -1,0 +1,28 @@
+{
+  "name": "ek-academy",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "concurrently -n backend,frontend -c blue,green \"yarn workspace @ek-academy/backend dev\" \"yarn workspace @ek-academy/frontend dev\"",
+    "build": "yarn workspace @ek-academy/backend build && yarn workspace @ek-academy/frontend build",
+    "lint": "yarn workspace @ek-academy/backend lint && yarn workspace @ek-academy/frontend lint",
+    "test": "yarn workspace @ek-academy/backend test",
+    "db:generate": "yarn workspace @ek-academy/backend prisma:generate",
+    "db:push": "yarn workspace @ek-academy/backend prisma:push",
+    "db:seed": "yarn workspace @ek-academy/backend prisma:seed",
+    "db:setup": "yarn db:generate && yarn db:push && yarn db:seed"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "prettier": "^3.5.3"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,jsx,json,md}": [
+      "prettier --write"
+    ]
+  }
+}
