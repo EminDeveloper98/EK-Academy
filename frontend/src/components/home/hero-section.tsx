@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Search, ArrowRight } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -70,7 +69,7 @@ export function HeroSection() {
             <div className="relative mx-auto w-full max-w-md">
               <div className="glass-card animate-float rounded-3xl p-6">
                 <div className="flex items-center gap-4">
-                  <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-brand-500 to-purple-500" />
+                  <div className="h-14 w-14 rounded-2xl bg-linear-to-br from-brand-500 to-purple-500" />{' '}
                   <div>
                     <p className="font-bold text-slate-900">Sarah Johnson</p>
                     <p className="text-sm text-slate-500">English tutor · ⭐ 4.9</p>

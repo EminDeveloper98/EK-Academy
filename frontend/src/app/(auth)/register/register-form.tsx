@@ -11,7 +11,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { authApi } from '@/api/auth.api';
-import { useAuthStore } from '@/store/auth.store';
+import { authenticate } from '@/store/features/auth';
+import { useAppDispatch } from '@/store/hooks';
 import { getErrorMessage } from '@/lib/api-client';
 
 const registerSchema = z
@@ -33,7 +34,7 @@ export default function RegisterForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const role = searchParams.get('role') === 'TEACHER' ? 'TEACHER' : 'STUDENT';
-  const setAuth = useAuthStore((s) => s.setAuth);
+  const dispatch = useAppDispatch();
 
   const {
     register,
@@ -54,7 +55,7 @@ export default function RegisterForm() {
         role,
       }),
     onSuccess: (data) => {
-      setAuth(data.user, data.accessToken, data.refreshToken);
+      dispatch(authenticate(data.user, data.accessToken, data.refreshToken));
       const dashboard = role === 'TEACHER' ? '/teacher' : '/student';
       router.push(dashboard);
     },

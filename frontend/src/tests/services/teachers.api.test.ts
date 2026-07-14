@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi, afterEach } from 'vitest';
 
 vi.mock('@/lib/api-client', () => ({
   api: {
@@ -12,7 +12,9 @@ import { api } from '@/lib/api-client';
 const mockGet = vi.mocked(api.get);
 
 describe('teachersApi', () => {
-  afterEach(() => mockGet.mockReset());
+  afterEach(() => {
+    mockGet.mockReset();
+  });
 
   it('fetches teacher list with query params', async () => {
     mockGet.mockResolvedValueOnce({

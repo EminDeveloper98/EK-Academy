@@ -6,7 +6,12 @@ import { Menu, X, GraduationCap } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
-import { useAuthStore } from '@/store/auth.store';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import {
+  logoutAndClearAuth,
+  selectAuthUser,
+  selectIsAuthenticated,
+} from '@/store/features/auth';
 import { cn } from '@/lib/utils';
 
 const navLinks = [
@@ -18,7 +23,9 @@ const navLinks = [
 export function Header() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { user, isAuthenticated, logout } = useAuthStore();
+  const dispatch = useAppDispatch();
+  const user = useAppSelector(selectAuthUser);
+  const isAuthenticated = useAppSelector(selectIsAuthenticated);
 
   const dashboardPath =
     user?.role === 'ADMIN' ? '/admin' : user?.role === 'TEACHER' ? '/teacher' : '/student';
@@ -42,9 +49,7 @@ export function Header() {
               href={link.href}
               className={cn(
                 'text-sm font-medium transition-colors hover:text-brand-600',
-                pathname === link.href
-                  ? 'text-brand-600'
-                  : 'text-slate-600 dark:text-slate-400',
+                pathname === link.href ? 'text-brand-600' : 'text-slate-600 dark:text-slate-400',
               )}
             >
               {link.label}
@@ -61,7 +66,7 @@ export function Header() {
                   Кабинет
                 </Button>
               </Link>
-              <Button variant="outline" size="sm" onClick={logout}>
+              <Button variant="outline" size="sm" onClick={() => dispatch(logoutAndClearAuth())}>
                 Выйти
               </Button>
             </>
@@ -106,7 +111,11 @@ export function Header() {
                   <Link href={dashboardPath} onClick={() => setMobileOpen(false)}>
                     <Button className="w-full">Кабинет</Button>
                   </Link>
-                  <Button variant="outline" className="w-full" onClick={logout}>
+                  <Button
+                    variant="outline"
+                    className="w-full"
+                    onClick={() => dispatch(logoutAndClearAuth())}
+                  >
                     Выйти
                   </Button>
                 </>

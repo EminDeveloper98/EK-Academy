@@ -11,7 +11,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { authApi } from '@/api/auth.api';
-import { useAuthStore } from '@/store/auth.store';
+import { authenticate } from '@/store/features/auth';
+import { useAppDispatch } from '@/store/hooks';
 import { getErrorMessage } from '@/lib/api-client';
 
 const loginSchema = z.object({
@@ -24,7 +25,7 @@ type LoginFormData = z.infer<typeof loginSchema>;
 export default function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const setAuth = useAuthStore((s) => s.setAuth);
+  const dispatch = useAppDispatch();
   const redirect = searchParams.get('redirect') || '/';
 
   const {
@@ -39,7 +40,7 @@ export default function LoginForm() {
   const mutation = useMutation({
     mutationFn: authApi.login,
     onSuccess: (data) => {
-      setAuth(data.user, data.accessToken, data.refreshToken);
+      dispatch(authenticate(data.user, data.accessToken, data.refreshToken));
       const dashboard =
         data.user.role === 'ADMIN'
           ? '/admin'

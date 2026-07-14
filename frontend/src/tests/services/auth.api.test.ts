@@ -22,7 +22,7 @@ describe('authApi', () => {
       password: 'password',
       firstName: 'Ivan',
       lastName: 'Ivanov',
-      role: 'STUDENT',
+      role: 'STUDENT' as const,
     };
     mockPost.mockResolvedValueOnce({
       data: { data: { user: { id: '1' }, accessToken: 'token', refreshToken: 'refresh' } },

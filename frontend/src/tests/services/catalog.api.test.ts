@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi, afterEach } from 'vitest';
 
 vi.mock('@/lib/api-client', () => ({
   api: {
@@ -12,7 +12,9 @@ import { api } from '@/lib/api-client';
 const mockGet = vi.mocked(api.get);
 
 describe('catalogApi', () => {
-  afterEach(() => mockGet.mockReset());
+  afterEach(() => {
+    mockGet.mockReset();
+  });
 
   it('fetches languages list', async () => {
     const languages = [{ id: 'ru', name: 'Русский', flag: '🇷🇺' }];

@@ -17,39 +17,45 @@ import {
   LogOut,
   Shield,
 } from 'lucide-react';
-import { useAuthStore } from '@/store/auth.store';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import {
+  logoutAndClearAuth,
+  selectAuthUser,
+  selectIsAuthenticated,
+} from '@/store/features/auth';
 import { cn } from '@/lib/utils';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 
 type DashboardRole = 'STUDENT' | 'TEACHER' | 'ADMIN';
 
-const navItems: Record<DashboardRole, { href: string; label: string; icon: React.ElementType }[]> = {
-  STUDENT: [
-    { href: '/student', label: 'Обзор', icon: LayoutDashboard },
-    { href: '/student/lessons', label: 'Уроки', icon: Calendar },
-    { href: '/student/favorites', label: 'Избранное', icon: Heart },
-    { href: '/student/messages', label: 'Сообщения', icon: MessageSquare },
-    { href: '/student/reviews', label: 'Отзывы', icon: Star },
-    { href: '/student/settings', label: 'Настройки', icon: Settings },
-  ],
-  TEACHER: [
-    { href: '/teacher', label: 'Обзор', icon: LayoutDashboard },
-    { href: '/teacher/profile', label: 'Профиль', icon: User },
-    { href: '/teacher/schedule', label: 'Расписание', icon: Calendar },
-    { href: '/teacher/lessons', label: 'Уроки', icon: GraduationCap },
-    { href: '/teacher/students', label: 'Ученики', icon: Users },
-    { href: '/teacher/finance', label: 'Финансы', icon: DollarSign },
-    { href: '/teacher/messages', label: 'Сообщения', icon: MessageSquare },
-    { href: '/teacher/settings', label: 'Настройки', icon: Settings },
-  ],
-  ADMIN: [
-    { href: '/admin', label: 'Обзор', icon: LayoutDashboard },
-    { href: '/admin/users', label: 'Пользователи', icon: Users },
-    { href: '/admin/teachers', label: 'Преподаватели', icon: GraduationCap },
-    { href: '/admin/reviews', label: 'Отзывы', icon: Star },
-    { href: '/admin/settings', label: 'Настройки', icon: Shield },
-  ],
-};
+const navItems: Record<DashboardRole, { href: string; label: string; icon: React.ElementType }[]> =
+  {
+    STUDENT: [
+      { href: '/student', label: 'Обзор', icon: LayoutDashboard },
+      { href: '/student/lessons', label: 'Уроки', icon: Calendar },
+      { href: '/student/favorites', label: 'Избранное', icon: Heart },
+      { href: '/student/messages', label: 'Сообщения', icon: MessageSquare },
+      { href: '/student/reviews', label: 'Отзывы', icon: Star },
+      { href: '/student/settings', label: 'Настройки', icon: Settings },
+    ],
+    TEACHER: [
+      { href: '/teacher', label: 'Обзор', icon: LayoutDashboard },
+      { href: '/teacher/profile', label: 'Профиль', icon: User },
+      { href: '/teacher/schedule', label: 'Расписание', icon: Calendar },
+      { href: '/teacher/lessons', label: 'Уроки', icon: GraduationCap },
+      { href: '/teacher/students', label: 'Ученики', icon: Users },
+      { href: '/teacher/finance', label: 'Финансы', icon: DollarSign },
+      { href: '/teacher/messages', label: 'Сообщения', icon: MessageSquare },
+      { href: '/teacher/settings', label: 'Настройки', icon: Settings },
+    ],
+    ADMIN: [
+      { href: '/admin', label: 'Обзор', icon: LayoutDashboard },
+      { href: '/admin/users', label: 'Пользователи', icon: Users },
+      { href: '/admin/teachers', label: 'Преподаватели', icon: GraduationCap },
+      { href: '/admin/reviews', label: 'Отзывы', icon: Star },
+      { href: '/admin/settings', label: 'Настройки', icon: Shield },
+    ],
+  };
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -59,7 +65,9 @@ interface DashboardLayoutProps {
 export function DashboardLayout({ children, role }: DashboardLayoutProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, isAuthenticated, logout } = useAuthStore();
+  const dispatch = useAppDispatch();
+  const user = useAppSelector(selectAuthUser);
+  const isAuthenticated = useAppSelector(selectIsAuthenticated);
   const items = navItems[role];
 
   useEffect(() => {
@@ -116,7 +124,7 @@ export function DashboardLayout({ children, role }: DashboardLayoutProps) {
               <p className="truncate text-xs text-slate-500">{user.email}</p>
             </div>
             <button
-              onClick={logout}
+              onClick={() => dispatch(logoutAndClearAuth())}
               className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
             >
               <LogOut className="h-4 w-4" />

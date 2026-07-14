@@ -1,21 +1,27 @@
-import React from 'react';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Header } from '@/components/layout/header';
-import { useAuthStore } from '@/store/auth.store';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import type { AppDispatch, RootState } from '@/store';
 import { usePathname } from 'next/navigation';
 
 vi.mock('@/components/layout/theme-toggle', () => ({
   ThemeToggle: () => <button>Theme</button>,
 }));
 
-vi.mock('@/store/auth.store', () => ({
-  useAuthStore: vi.fn(),
+vi.mock('@/store/hooks', () => ({
+  useAppDispatch: vi.fn(),
+  useAppSelector: vi.fn(),
 }));
 
-const useAuthStoreMock = vi.mocked(useAuthStore);
+const useAppDispatchMock = vi.mocked(useAppDispatch);
+const useAppSelectorMock = vi.mocked(useAppSelector);
 const usePathnameMock = vi.mocked(usePathname);
+
+function mockAuthState(auth: RootState['auth']) {
+  useAppSelectorMock.mockImplementation((selector) => selector({ auth } as RootState));
+}
 
 describe('Header', () => {
   beforeEach(() => {
@@ -23,11 +29,8 @@ describe('Header', () => {
   });
 
   it('renders navigation links for anonymous users', () => {
-    useAuthStoreMock.mockReturnValue({
-      user: null,
-      isAuthenticated: false,
-      logout: vi.fn(),
-    } as any);
+    mockAuthState({ user: null, isAuthenticated: false });
+    useAppDispatchMock.mockReturnValue(vi.fn() as unknown as AppDispatch);
 
     render(<Header />);
 
@@ -38,12 +41,19 @@ describe('Header', () => {
   });
 
   it('renders dashboard and logout for authenticated users', async () => {
-    const logoutMock = vi.fn();
-    useAuthStoreMock.mockReturnValue({
-      user: { role: 'TEACHER' },
+    const dispatchMock = vi.fn();
+    mockAuthState({
+      user: {
+        id: '1',
+        email: 'teacher@example.com',
+        firstName: 'Anna',
+        lastName: 'Petrova',
+        role: 'TEACHER',
+        avatar: null,
+      },
       isAuthenticated: true,
-      logout: logoutMock,
-    } as any);
+    });
+    useAppDispatchMock.mockReturnValue(dispatchMock as unknown as AppDispatch);
 
     render(<Header />);
 
@@ -51,6 +61,6 @@ describe('Header', () => {
     expect(screen.getByRole('button', { name: /Выйти/i })).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: /Выйти/i }));
-    expect(logoutMock).toHaveBeenCalled();
+    expect(dispatchMock).toHaveBeenCalled();
   });
 });

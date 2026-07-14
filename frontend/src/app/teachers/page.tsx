@@ -10,7 +10,7 @@ import { TeacherCard } from '@/components/teachers/teacher-card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { teachersApi } from '@/api/teachers.api';
-import { languagesApi, categoriesApi } from '@/api/catalog.api';
+import { languagesApi } from '@/api/catalog.api';
 
 function TeachersContent() {
   const searchParams = useSearchParams();
@@ -22,11 +22,6 @@ function TeachersContent() {
   const { data: languages } = useQuery({
     queryKey: ['languages'],
     queryFn: languagesApi.getAll,
-  });
-
-  const { data: categories } = useQuery({
-    queryKey: ['categories'],
-    queryFn: categoriesApi.getAll,
   });
 
   const { data, isLoading, isError } = useQuery({

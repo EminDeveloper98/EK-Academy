@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import axios, { AxiosError } from 'axios';
+import type { AxiosError, AxiosResponse } from 'axios';
 import { api, getErrorMessage } from '@/lib/api-client';
 
 describe('api-client', () => {
@@ -9,11 +9,15 @@ describe('api-client', () => {
   });
 
   it('returns message from AxiosError response body', () => {
-    const error = new Error('Network error') as AxiosError;
+    const error = new Error('Network error') as AxiosError<{ message: string }>;
     error.isAxiosError = true;
     error.response = {
       data: { message: 'Invalid credentials' },
-    } as any;
+      status: 401,
+      statusText: 'Unauthorized',
+      headers: {},
+      config: { headers: {} },
+    } as AxiosResponse<{ message: string }>;
 
     expect(getErrorMessage(error)).toBe('Invalid credentials');
   });

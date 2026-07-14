@@ -5,8 +5,22 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
 import RegisterForm from '@/app/(auth)/register/register-form';
 import { authApi } from '@/api/auth.api';
-import * as authStoreModule from '@/store/auth.store';
-import * as navigation from 'next/navigation';
+import type { AppDispatch } from '@/store';
+
+const { useRouterMock, useAppDispatchMock } = vi.hoisted(() => ({
+  useRouterMock: vi.fn(),
+  useAppDispatchMock: vi.fn(),
+}));
+
+vi.mock('@/store/hooks', () => ({
+  useAppDispatch: useAppDispatchMock,
+}));
+
+vi.mock('next/navigation', () => ({
+  useRouter: useRouterMock,
+  useSearchParams: vi.fn(() => new URLSearchParams()),
+  usePathname: vi.fn(() => '/'),
+}));
 
 const renderWithQueryClient = (ui: React.ReactElement) => {
   const queryClient = new QueryClient({
@@ -15,22 +29,26 @@ const renderWithQueryClient = (ui: React.ReactElement) => {
   return render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>);
 };
 
-let registerMock: any;
-const useAuthStoreMock = vi.spyOn(authStoreModule, 'useAuthStore');
-const useRouterMock = vi.spyOn(navigation, 'useRouter');
+let registerMock = vi.fn();
+let dispatchMock = vi.fn();
 
 describe('RegisterForm', () => {
-  const setAuthMock = vi.fn();
   const pushMock = vi.fn();
 
   beforeEach(() => {
-    setAuthMock.mockReset();
     pushMock.mockReset();
     registerMock = vi.fn();
-    // replace the authApi.register implementation to avoid real network calls
-    (authApi as any).register = registerMock;
-    useAuthStoreMock.mockImplementation((selector: any) => selector({ setAuth: setAuthMock }));
-    useRouterMock.mockReturnValue({ push: pushMock } as any);
+    vi.spyOn(authApi, 'register').mockImplementation(registerMock);
+    dispatchMock = vi.fn();
+    useAppDispatchMock.mockReturnValue(dispatchMock as unknown as AppDispatch);
+    useRouterMock.mockReturnValue({
+      push: pushMock,
+      back: vi.fn(),
+      forward: vi.fn(),
+      refresh: vi.fn(),
+      replace: vi.fn(),
+      prefetch: vi.fn(),
+    });
   });
 
   it('renders registration fields and submit button', () => {
@@ -76,14 +94,6 @@ describe('RegisterForm', () => {
       refreshToken: 'refresh',
     });
 
-    // debug: ensure our mock is installed
-    // eslint-disable-next-line no-console
-    console.log(
-      'DEBUG registerMock present:',
-      typeof registerMock,
-      !!(registerMock && (registerMock as any)._isMockFunction),
-    );
-
     renderWithQueryClient(<RegisterForm />);
     const user = userEvent.setup();
     await user.type(screen.getByLabelText(/Имя/i), 'Ivan');
@@ -93,14 +103,10 @@ describe('RegisterForm', () => {
     await user.type(screen.getByLabelText(/Подтвердите пароль/i), 'password123');
     await user.click(screen.getByRole('button', { name: /Зарегистрироваться/i }));
 
-    // debug: report mock calls immediately after click
-    // eslint-disable-next-line no-console
-    console.log('DEBUG registerMock.calls after click:', registerMock.mock.calls.length);
-
     await waitFor(
       () => {
         expect(registerMock).toHaveBeenCalled();
-        expect(setAuthMock).toHaveBeenCalled();
+        expect(dispatchMock).toHaveBeenCalled();
         expect(pushMock).toHaveBeenCalled();
       },
       { timeout: 3000 },

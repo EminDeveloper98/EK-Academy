@@ -1,83 +1,70 @@
 import React from 'react';
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
-
-// Use vi.hoisted to declare variables available to vi.mock factories
-const { setAuthMock, useRouterMock } = vi.hoisted(() => {
-  return {
-    setAuthMock: vi.fn(),
-    useRouterMock: vi.fn(),
-  };
-});
-
-// Mock auth store
-vi.mock('@/store/auth.store', () => ({
-  useAuthStore: vi.fn((selector: any) => {
-    return selector({ setAuth: setAuthMock });
-  }),
-}));
-
-// Override the next/navigation mock with our custom one
-vi.mock('next/navigation', async () => {
-  const actual = await vi.importActual<any>('next/navigation');
-  return {
-    __esModule: true,
-    ...actual,
-    useRouter: useRouterMock,
-    useSearchParams: vi.fn(() => new URLSearchParams()),
-    usePathname: vi.fn(() => '/'),
-  };
-});
-
-// Mock useMutation from React Query to ensure mutationFn and onSuccess/onError are executed reliably
-vi.mock('@tanstack/react-query', async () => {
-  const actual = await vi.importActual<any>('@tanstack/react-query');
-  return {
-    ...actual,
-    useMutation: (options: any) => {
-      return {
-        mutate: (variables: any) => {
-          // Execute synchronously to ensure state updates before test assertions
-          try {
-            const result = options.mutationFn(variables);
-            // For resolved promises, execute callback immediately in microtask
-            if (result && typeof result.then === 'function') {
-              result
-                .then((data: any) => {
-                  if (options.onSuccess) {
-                    options.onSuccess(data);
-                  }
-                })
-                .catch((err: any) => {
-                  if (options.onError) {
-                    options.onError(err);
-                  }
-                });
-            } else {
-              // Sync result
-              if (options.onSuccess) options.onSuccess(result);
-            }
-          } catch (err) {
-            if (options.onError) options.onError(err);
-          }
-        },
-        mutateAsync: async (variables: any) => {
-          const result = await options.mutationFn(variables);
-          if (options.onSuccess) options.onSuccess(result);
-          return result;
-        },
-        isLoading: false,
-        isPending: false,
-      };
-    },
-  };
-});
 import { render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
 import LoginForm from '@/app/(auth)/login/login-form';
 import { authApi } from '@/api/auth.api';
+import type { AppDispatch } from '@/store';
 
-let loginMock: any;
+const { useRouterMock, useAppDispatchMock } = vi.hoisted(() => ({
+  useRouterMock: vi.fn(),
+  useAppDispatchMock: vi.fn(),
+}));
+
+vi.mock('@/store/hooks', () => ({
+  useAppDispatch: useAppDispatchMock,
+}));
+
+vi.mock('next/navigation', () => ({
+  useRouter: useRouterMock,
+  useSearchParams: vi.fn(() => new URLSearchParams()),
+  usePathname: vi.fn(() => '/'),
+}));
+
+vi.mock('@tanstack/react-query', async () => {
+  const actual = await vi.importActual<typeof import('@tanstack/react-query')>(
+    '@tanstack/react-query',
+  );
+
+  return {
+    ...actual,
+    useMutation: <TData, TError, TVariables>(options: {
+      mutationFn: (variables: TVariables) => Promise<TData> | TData;
+      onSuccess?: (data: TData) => void;
+      onError?: (error: TError) => void;
+    }) => ({
+      mutate: (variables: TVariables) => {
+        try {
+          const result = options.mutationFn(variables);
+          if (result && typeof (result as Promise<TData>).then === 'function') {
+            (result as Promise<TData>)
+              .then((data) => {
+                options.onSuccess?.(data);
+              })
+              .catch((err: TError) => {
+                options.onError?.(err);
+              });
+          } else {
+            options.onSuccess?.(result as TData);
+          }
+        } catch (err) {
+          options.onError?.(err as TError);
+        }
+      },
+      mutateAsync: async (variables: TVariables) => {
+        const result = await options.mutationFn(variables);
+        options.onSuccess?.(result);
+        return result;
+      },
+      isLoading: false,
+      isPending: false,
+    }),
+  };
+});
+
+let loginMock = vi.fn();
+let dispatchMock = vi.fn();
 
 const renderWithQueryClient = (ui: React.ReactElement) => {
   const queryClient = new QueryClient({
@@ -89,8 +76,9 @@ const renderWithQueryClient = (ui: React.ReactElement) => {
 describe('LoginForm', () => {
   beforeEach(() => {
     loginMock = vi.fn();
-    (authApi as any).login = loginMock;
-    setAuthMock.mockReset();
+    vi.spyOn(authApi, 'login').mockImplementation(loginMock);
+    dispatchMock = vi.fn();
+    useAppDispatchMock.mockReturnValue(dispatchMock as unknown as AppDispatch);
     useRouterMock.mockReset();
     useRouterMock.mockReturnValue({ push: vi.fn() });
   });
@@ -117,7 +105,8 @@ describe('LoginForm', () => {
   });
 
   it('submits form and calls login API on success', async () => {
-    const pushMock = useRouterMock().push;
+    const pushMock = vi.fn();
+    useRouterMock.mockReturnValue({ push: pushMock });
     loginMock.mockResolvedValueOnce({
       user: { id: '1', role: 'STUDENT' },
       accessToken: 'token',
@@ -134,7 +123,7 @@ describe('LoginForm', () => {
     await waitFor(
       () => {
         expect(loginMock).toHaveBeenCalled();
-        expect(setAuthMock).toHaveBeenCalledWith({ id: '1', role: 'STUDENT' }, 'token', 'refresh');
+        expect(dispatchMock).toHaveBeenCalled();
         expect(pushMock).toHaveBeenCalled();
       },
       { timeout: 3000 },

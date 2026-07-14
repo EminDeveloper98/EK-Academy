@@ -2,7 +2,8 @@ import { defineConfig } from 'vitest/config';
 import tsconfigPaths from 'vite-tsconfig-paths';
 
 export default defineConfig({
-  plugins: [tsconfigPaths()],
+  // vite-tsconfig-paths plugin types may diverge from vitest's bundled vite types
+  plugins: [tsconfigPaths()] as never,
   test: {
     environment: 'jsdom',
     globals: true,
