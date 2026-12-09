@@ -1,60 +1,57 @@
 'use client';
 
-import { motion } from 'framer-motion';
-import { Search, Video, TrendingUp } from 'lucide-react';
+import { Search, CalendarCheck, TrendingUp } from 'lucide-react';
 
 const steps = [
   {
-    number: '1',
+    number: '01',
     icon: Search,
     title: 'Найдите репетитора',
-    description:
-      'Просмотрите каталог преподавателей, фильтруйте по языку, цене и рейтингу. Выберите идеального наставника.',
-    color: 'bg-teal-500',
+    description: 'Сравните анкеты, языки, опыт, рейтинги и почасовые ставки.',
   },
   {
-    number: '2',
-    icon: Video,
-    title: 'Начните обучение',
-    description:
-      'Забронируйте урок в удобное время. Проводите занятия онлайн в интерактивном формате один на один.',
-    color: 'bg-brand-500',
+    number: '02',
+    icon: CalendarCheck,
+    title: 'Забронируйте удобный урок',
+    description: 'Выберите свободное время и начните с индивидуального занятия.',
   },
   {
-    number: '3',
+    number: '03',
     icon: TrendingUp,
-    title: 'Достигайте прогресса',
+    title: 'Достигайте устойчивого прогресса',
     description:
-      'Отслеживайте свой прогресс каждую неделю. Регулярные занятия — ключ к свободному владению языком.',
-    color: 'bg-gold-400',
+      'Продолжайте учиться последовательно и отслеживайте свои завершенные уроки и цели.',
   },
 ];
 
 export function HowItWorksSection() {
   return (
-    <section id="how-it-works" className="py-20">
+    <section
+      id="how-it-works"
+      className="border-y border-[var(--border)] bg-[var(--card)] py-16 sm:py-20"
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <h2 className="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
-          Как работает EK Academy
-        </h2>
+        <div className="max-w-xl">
+          <p className="text-sm font-semibold text-brand-600 dark:text-brand-300">
+            Просто по дизайну
+          </p>
+          <h2 className="mt-2 font-display text-3xl font-semibold sm:text-4xl">
+            Как работает EK Academy
+          </h2>
+        </div>
 
-        <div className="mt-12 grid gap-8 md:grid-cols-3">
-          {steps.map((step, index) => (
-            <motion.div
-              key={step.number}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: index * 0.15 }}
-              className="rich-card rounded-2xl p-8"
-            >
-              <div className={`inline-flex h-10 w-10 items-center justify-center rounded-lg ${step.color} text-sm font-bold text-white`}>
-                {step.number}
+        <div className="mt-10 grid gap-5 md:grid-cols-3">
+          {steps.map((step) => (
+            <article key={step.number} className="premium-card rounded-xl p-6">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold tracking-[0.18em] text-slate-400">
+                  {step.number}
+                </span>
+                <step.icon className="h-5 w-5 text-brand-600" />
               </div>
-              <step.icon className="mt-6 h-8 w-8 text-slate-400" />
-              <h3 className="mt-4 text-xl font-bold text-slate-900 dark:text-white">{step.title}</h3>
-              <p className="mt-3 leading-relaxed text-slate-500">{step.description}</p>
-            </motion.div>
+              <h3 className="mt-8 text-lg font-bold">{step.title}</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-500">{step.description}</p>
+            </article>
           ))}
         </div>
       </div>

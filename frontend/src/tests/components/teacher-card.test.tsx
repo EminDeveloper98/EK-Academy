@@ -28,8 +28,8 @@ describe('TeacherCard', () => {
     expect(screen.getByRole('link')).toHaveAttribute('href', '/teachers/ivan-ivanov');
     expect(screen.getByText('Ivan Ivanov')).toBeInTheDocument();
     expect(screen.getByText(/Опытный преподаватель математики/i)).toBeInTheDocument();
-    expect(screen.getByText('$30')).toBeInTheDocument();
-    expect(screen.getByText(/120 учеников/i)).toBeInTheDocument();
+    expect(screen.getByText(/\$30/)).toBeInTheDocument();
+    expect(screen.getByText('120')).toBeInTheDocument();
     expect(screen.getByText(/Русский/i)).toBeInTheDocument();
   });
 });

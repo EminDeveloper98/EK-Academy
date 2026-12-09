@@ -1,33 +1,26 @@
 import type { PlatformStats } from '@/types';
 
-interface StatsSectionProps {
-  stats: PlatformStats;
-}
-
-export function StatsSection({ stats }: StatsSectionProps) {
+export function StatsSection({ stats }: { stats: PlatformStats }) {
   const items = [
-    { value: `${stats.totalTeachers}+`, label: 'Опытных преподавателей' },
-    { value: `${stats.totalReviews}+`, label: 'Отзывов учеников' },
-    { value: stats.averageRating.toFixed(1), label: 'Средний рейтинг', suffix: '★★★★★' },
-    { value: `${stats.totalLessons}+`, label: 'Проведённых уроков' },
+    { value: stats.totalTeachers, label: 'Verified tutors' },
+    { value: stats.totalReviews, label: 'Student reviews' },
+    { value: stats.averageRating ? stats.averageRating.toFixed(1) : '—', label: 'Average rating' },
+    { value: stats.totalLessons, label: 'Lessons completed' },
   ];
-
   return (
-    <section className="border-b border-slate-200 bg-white py-12 dark:border-slate-800 dark:bg-slate-950">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
-          {items.map((item) => (
-            <div key={item.label} className="text-center">
-              <p className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white md:text-4xl">
-                {item.value}
-                {item.suffix && (
-                  <span className="ml-1 text-lg text-gold-400">{item.suffix}</span>
-                )}
-              </p>
-              <p className="mt-2 text-sm text-slate-500">{item.label}</p>
-            </div>
-          ))}
-        </div>
+    <section className="border-b border-[var(--border)] bg-[var(--card)]">
+      <div className="mx-auto grid max-w-7xl grid-cols-2 px-4 sm:px-6 md:grid-cols-4 lg:px-8">
+        {items.map((item, index) => (
+          <div
+            key={item.label}
+            className={`py-8 text-center md:py-10 ${
+              index > 0 ? 'border-l border-[var(--border)]' : ''
+            }`}
+          >
+            <p className="text-2xl font-bold tracking-tight sm:text-3xl">{item.value}</p>
+            <p className="mt-1.5 text-xs font-medium text-slate-500 sm:text-sm">{item.label}</p>
+          </div>
+        ))}
       </div>
     </section>
   );

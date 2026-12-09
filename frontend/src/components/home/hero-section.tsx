@@ -1,8 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { Search, ArrowRight } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { ArrowRight, Search, ShieldCheck, Video } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,80 +10,83 @@ export function HeroSection() {
   const router = useRouter();
   const [search, setSearch] = useState('');
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    const params = search ? `?search=${encodeURIComponent(search)}` : '';
-    router.push(`/teachers${params}`);
+  const handleSearch = (event: React.FormEvent) => {
+    event.preventDefault();
+    router.push(search ? `/teachers?search=${encodeURIComponent(search)}` : '/teachers');
   };
 
   return (
-    <section className="relative overflow-hidden bg-hero">
-      <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4wNSI+PGNpcmNsZSBjeD0iMzAiIGN5PSIzMCIgcj0iMiIvPjwvZz48L2c+PC9zdmc+')] opacity-40" />
+    <section className="surface-grid relative overflow-hidden border-b border-[var(--border)]">
+      <div className="absolute left-[65%] top-[-220px] h-[480px] w-[480px] rounded-full bg-brand-100/50 blur-3xl dark:bg-brand-950/30" />
+      <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[1.08fr_.92fr] lg:px-8 lg:py-24">
+        <div>
+          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-xs font-semibold text-slate-600 shadow-sm dark:text-slate-300">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            Личное онлайн-обучение языкам
+          </div>
+          <h1 className="mt-6 max-w-3xl font-display text-4xl font-semibold leading-[1.08] tracking-tight text-slate-950 dark:text-white sm:text-5xl lg:text-[64px]">
+            Учите язык с преподавателем, который вас понимает.
+          </h1>
+          <p className="mt-6 max-w-xl text-lg leading-8 text-slate-600 dark:text-slate-300">
+            Сравните опытных репетиторов, выберите удобное время и развивайте уверенность на
+            целенаправленных индивидуальных занятиях.
+          </p>
 
-      <div className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
-        <div className="grid items-center gap-12 lg:grid-cols-2">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
+          <form
+            onSubmit={handleSearch}
+            className="mt-8 flex max-w-xl flex-col gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--card)] p-2 shadow-lg shadow-slate-900/5 sm:flex-row"
           >
-            <span className="inline-flex items-center rounded-full bg-white/15 px-4 py-1.5 text-sm font-medium text-white backdrop-blur-sm">
-              🎓 Образование нового поколения
+            <div className="relative flex-1">
+              <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Input
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Поиск по языку или репетитору"
+                className="border-0 pl-10 shadow-none focus:ring-0"
+              />
+            </div>
+            <Button type="submit" size="lg" className="sm:min-w-40">
+              Найти репетитора <ArrowRight className="h-4 w-4" />
+            </Button>
+          </form>
+
+          <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-500 dark:text-slate-400">
+            <span className="flex items-center gap-2">
+              <ShieldCheck className="h-4 w-4 text-brand-600" />
+              Проверенные профили
             </span>
-            <h1 className="mt-6 font-display text-4xl font-bold leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">
-              Учитесь быстрее с лучшим преподавателем
-            </h1>
-            <p className="mt-6 max-w-lg text-lg leading-relaxed text-indigo-100">
-              Индивидуальные уроки с проверенными репетиторами. Выберите язык, найдите идеального
-              наставника и начните свой путь к свободному владению языком.
-            </p>
+            <span className="flex items-center gap-2">
+              <Video className="h-4 w-4 text-brand-600" />
+              Живые онлайн-уроки
+            </span>
+          </div>
+        </div>
 
-            <form onSubmit={handleSearch} className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <div className="relative flex-1">
-                <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
-                <Input
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Какой язык хотите изучать?"
-                  className="h-13 border-0 bg-white pl-12 text-base shadow-xl"
-                />
-              </div>
-              <Button
-                type="submit"
-                size="lg"
-                className="h-13 bg-slate-900 text-white shadow-xl hover:bg-slate-800"
-              >
-                Найти репетитора
-                <ArrowRight className="h-5 w-5" />
-              </Button>
-            </form>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="relative hidden lg:block"
-          >
-            <div className="relative mx-auto w-full max-w-md">
-              <div className="glass-card animate-float rounded-3xl p-6">
-                <div className="flex items-center gap-4">
-                  <div className="h-14 w-14 rounded-2xl bg-linear-to-br from-brand-500 to-purple-500" />{' '}
+        <div className="relative hidden lg:block">
+          <div className="premium-card ml-auto aspect-[4/4.4] w-full max-w-[460px] overflow-hidden rounded-2xl bg-[var(--card)] p-5">
+            <div className="relative h-full overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-900">
+              <div className="absolute inset-0 surface-grid opacity-70" />
+              <div className="absolute left-6 top-6 w-[72%] rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-xl">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
+                  Урок сегодня
+                </p>
+                <p className="mt-3 text-xl font-bold">Практика разговорной речи</p>
+                <div className="mt-5 flex items-center gap-3">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">
+                    EK
+                  </div>
                   <div>
-                    <p className="font-bold text-slate-900">Sarah Johnson</p>
-                    <p className="text-sm text-slate-500">English tutor · ⭐ 4.9</p>
+                    <p className="text-sm font-semibold">Ваш репетитор по языку</p>
+                    <p className="text-xs text-slate-500">Онлайн · 60 мин</p>
                   </div>
                 </div>
-                <div className="mt-4 rounded-2xl bg-slate-900 p-4 text-center text-white">
-                  <p className="text-sm text-slate-400">Следующий урок</p>
-                  <p className="mt-1 text-lg font-bold">Сегодня, 15:00</p>
-                </div>
               </div>
-              <div className="absolute -right-4 -top-4 rounded-2xl bg-gold-400 px-4 py-2 text-sm font-bold text-slate-900 shadow-lg">
-                +96% прогресс
+              <div className="absolute bottom-6 right-6 rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 shadow-xl">
+                <p className="text-xs text-slate-500">Следующее занятие</p>
+                <p className="mt-1 font-bold">Выберите время</p>
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

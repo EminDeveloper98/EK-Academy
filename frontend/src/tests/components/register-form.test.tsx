@@ -54,37 +54,37 @@ describe('RegisterForm', () => {
   it('renders registration fields and submit button', () => {
     renderWithQueryClient(<RegisterForm />);
 
-    expect(screen.getByLabelText(/Имя/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Фамилия/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/First name/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Last name/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Email/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/^Пароль$/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Подтвердите пароль/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Зарегистрироваться/i })).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Password$/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Confirm password/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Create account/i })).toBeInTheDocument();
   });
 
   it('shows validation errors for missing fields', async () => {
     renderWithQueryClient(<RegisterForm />);
     const user = userEvent.setup();
-    await user.click(screen.getByRole('button', { name: /Зарегистрироваться/i }));
+    await user.click(screen.getByRole('button', { name: /Create account/i }));
 
-    const nameErrors = await screen.findAllByText(/Минимум 2 символа/i);
+    const nameErrors = await screen.findAllByText(/Minimum 2 characters/i);
     expect(nameErrors).toHaveLength(2);
-    expect(await screen.findByText(/Введите корректный email/i)).toBeInTheDocument();
-    expect(await screen.findByText(/Минимум 8 символов/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Enter a valid email/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Minimum 8 characters/i)).toBeInTheDocument();
   });
 
   it('shows password mismatch error', async () => {
     renderWithQueryClient(<RegisterForm />);
 
     const user = userEvent.setup();
-    await user.type(screen.getByLabelText(/Имя/i), 'Ivan');
-    await user.type(screen.getByLabelText(/Фамилия/i), 'Ivanov');
+    await user.type(screen.getByLabelText(/First name/i), 'Ivan');
+    await user.type(screen.getByLabelText(/Last name/i), 'Ivanov');
     await user.type(screen.getByLabelText(/Email/i), 'ivan@example.com');
-    await user.type(screen.getByLabelText(/^Пароль$/i), 'password123');
-    await user.type(screen.getByLabelText(/Подтвердите пароль/i), 'different');
-    await user.click(screen.getByRole('button', { name: /Зарегистрироваться/i }));
+    await user.type(screen.getByLabelText(/^Password$/i), 'password123');
+    await user.type(screen.getByLabelText(/Confirm password/i), 'different');
+    await user.click(screen.getByRole('button', { name: /Create account/i }));
 
-    expect(await screen.findByText(/Пароли не совпадают/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Passwords do not match/i)).toBeInTheDocument();
   });
 
   it('submits registration and sets auth on success', async () => {
@@ -96,12 +96,12 @@ describe('RegisterForm', () => {
 
     renderWithQueryClient(<RegisterForm />);
     const user = userEvent.setup();
-    await user.type(screen.getByLabelText(/Имя/i), 'Ivan');
-    await user.type(screen.getByLabelText(/Фамилия/i), 'Ivanov');
+    await user.type(screen.getByLabelText(/First name/i), 'Ivan');
+    await user.type(screen.getByLabelText(/Last name/i), 'Ivanov');
     await user.type(screen.getByLabelText(/Email/i), 'ivan@example.com');
-    await user.type(screen.getByLabelText(/^Пароль$/i), 'password123');
-    await user.type(screen.getByLabelText(/Подтвердите пароль/i), 'password123');
-    await user.click(screen.getByRole('button', { name: /Зарегистрироваться/i }));
+    await user.type(screen.getByLabelText(/^Password$/i), 'password123');
+    await user.type(screen.getByLabelText(/Confirm password/i), 'password123');
+    await user.click(screen.getByRole('button', { name: /Create account/i }));
 
     await waitFor(
       () => {
@@ -118,12 +118,12 @@ describe('RegisterForm', () => {
 
     renderWithQueryClient(<RegisterForm />);
     const user = userEvent.setup();
-    await user.type(screen.getByLabelText(/Имя/i), 'Ivan');
-    await user.type(screen.getByLabelText(/Фамилия/i), 'Ivanov');
+    await user.type(screen.getByLabelText(/First name/i), 'Ivan');
+    await user.type(screen.getByLabelText(/Last name/i), 'Ivanov');
     await user.type(screen.getByLabelText(/Email/i), 'ivan@example.com');
-    await user.type(screen.getByLabelText(/^Пароль$/i), 'password123');
-    await user.type(screen.getByLabelText(/Подтвердите пароль/i), 'password123');
-    await user.click(screen.getByRole('button', { name: /Зарегистрироваться/i }));
+    await user.type(screen.getByLabelText(/^Password$/i), 'password123');
+    await user.type(screen.getByLabelText(/Confirm password/i), 'password123');
+    await user.click(screen.getByRole('button', { name: /Create account/i }));
 
     expect(await screen.findByText(/Registration failed/i)).toBeInTheDocument();
   });

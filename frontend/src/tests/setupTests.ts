@@ -3,6 +3,10 @@ import { afterEach, vi } from 'vitest';
 import { cleanup } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 
+// Vitest transpiles TSX under the classic JSX runtime in this workspace.
+// Expose the runtime so test-rendered JSX and components share it.
+(globalThis as typeof globalThis & { React: typeof React }).React = React;
+
 vi.mock('next/link', () => ({
   __esModule: true,
   default: ({

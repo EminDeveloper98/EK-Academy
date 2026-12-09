@@ -2,35 +2,36 @@ import Image from 'next/image';
 import { Star } from 'lucide-react';
 import type { FeaturedReview } from '@/types';
 
-interface ReviewsSectionProps {
-  reviews: FeaturedReview[];
-}
-
-export function ReviewsSection({ reviews }: ReviewsSectionProps) {
+export function ReviewsSection({ reviews }: { reviews: FeaturedReview[] }) {
   return (
-    <section id="reviews" className="bg-slate-950 py-20 text-white">
+    <section
+      id="reviews"
+      className="border-y border-slate-800 bg-slate-950 py-16 text-white sm:py-20"
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="text-center">
-          <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
-            Уроки, которые вам понравятся
+        <div className="max-w-xl">
+          <p className="text-sm font-semibold text-brand-300">Student feedback</p>
+          <h2 className="mt-2 font-display text-3xl font-semibold sm:text-4xl">
+            Learning experiences from the community
           </h2>
-          <p className="mt-4 text-lg text-slate-400">Реальные отзывы наших учеников</p>
         </div>
 
-        <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {reviews.map((review) => (
-            <div
+            <article
               key={review.id}
-              className="rounded-2xl border border-slate-800 bg-slate-900/50 p-6"
+              className="rounded-xl border border-slate-800 bg-slate-900/50 p-6"
             >
               <div className="flex gap-1">
                 {Array.from({ length: review.rating }).map((_, i) => (
                   <Star key={i} className="h-4 w-4 fill-gold-400 text-gold-400" />
                 ))}
               </div>
-              <p className="mt-4 leading-relaxed text-slate-300">
-                &ldquo;{review.comment}&rdquo;
-              </p>
+              {review.comment && (
+                <p className="mt-4 text-sm leading-7 text-slate-300">
+                  &ldquo;{review.comment}&rdquo;
+                </p>
+              )}
               <div className="mt-6 flex items-center gap-3">
                 {review.student.user.avatar ? (
                   <Image
@@ -47,13 +48,13 @@ export function ReviewsSection({ reviews }: ReviewsSectionProps) {
                   </div>
                 )}
                 <div>
-                  <p className="font-medium">{review.student.user.firstName}</p>
-                  <p className="text-sm text-slate-500">
-                    Ученик {review.teacher.user.firstName} {review.teacher.user.lastName}
+                  <p className="text-sm font-semibold">{review.student.user.firstName}</p>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    Lesson with {review.teacher.user.firstName} {review.teacher.user.lastName}
                   </p>
                 </div>
               </div>
-            </div>
+            </article>
           ))}
         </div>
       </div>

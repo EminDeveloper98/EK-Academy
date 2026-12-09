@@ -2,36 +2,34 @@ import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import type { Language } from '@/types';
 
-interface LanguagesSectionProps {
-  languages: Language[];
-}
-
-export function LanguagesSection({ languages }: LanguagesSectionProps) {
+export function LanguagesSection({ languages }: { languages: Language[] }) {
   return (
-    <section className="py-20">
+    <section className="py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="text-center">
-          <h2 className="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
-            Выберите язык обучения
+        <div className="max-w-2xl">
+          <p className="text-sm font-semibold text-brand-600 dark:text-brand-300">
+            Explore the marketplace
+          </p>
+          <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+            Choose a language
           </h2>
-          <p className="mt-4 text-lg text-slate-500">
-            Более {languages.reduce((sum, l) => sum + l.teacherCount, 0)} преподавателей ждут вас
+          <p className="mt-3 text-slate-500">
+            Discover tutors available for the language you want to learn.
           </p>
         </div>
-
-        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {languages.map((lang) => (
+        <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {languages.map((language) => (
             <Link
-              key={lang.id}
-              href={`/teachers?languageId=${lang.id}`}
-              className="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 transition-all hover:border-brand-300 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900 dark:hover:border-brand-700"
+              key={language.id}
+              href={`/teachers?languageId=${language.id}`}
+              className="premium-card group flex items-center gap-4 rounded-xl p-5"
             >
-              <span className="text-3xl">{lang.flag}</span>
+              <span className="text-3xl">{language.flag}</span>
               <div className="flex-1">
-                <h3 className="font-bold text-slate-900 dark:text-white">{lang.name}</h3>
-                <p className="text-sm text-slate-500">{lang.teacherCount} преподавателей</p>
+                <h3 className="font-bold">{language.name}</h3>
+                <p className="mt-1 text-sm text-slate-500">{language.teacherCount} tutors</p>
               </div>
-              <ChevronRight className="h-5 w-5 text-slate-300 transition-transform group-hover:translate-x-1 group-hover:text-brand-600" />
+              <ChevronRight className="h-4 w-4 text-slate-300 transition-transform group-hover:translate-x-1 group-hover:text-brand-600" />
             </Link>
           ))}
         </div>

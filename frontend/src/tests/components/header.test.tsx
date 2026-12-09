@@ -34,10 +34,10 @@ describe('Header', () => {
 
     render(<Header />);
 
-    expect(screen.getByText(/Найти репетитора/i)).toBeInTheDocument();
-    expect(screen.getByText(/Стать преподавателем/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Войти/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Начать обучение/i })).toBeInTheDocument();
+    expect(screen.getByText(/Find a tutor/i)).toBeInTheDocument();
+    expect(screen.getByText(/Become a tutor/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Log in/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Get started/i })).toBeInTheDocument();
   });
 
   it('renders dashboard and logout for authenticated users', async () => {
@@ -57,10 +57,10 @@ describe('Header', () => {
 
     render(<Header />);
 
-    expect(screen.getByRole('link', { name: /Кабинет/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Выйти/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Dashboard/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Sign out/i })).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: /Выйти/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Sign out/i }));
     expect(dispatchMock).toHaveBeenCalled();
   });
 });

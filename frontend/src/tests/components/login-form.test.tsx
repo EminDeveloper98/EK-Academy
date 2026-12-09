@@ -23,9 +23,8 @@ vi.mock('next/navigation', () => ({
 }));
 
 vi.mock('@tanstack/react-query', async () => {
-  const actual = await vi.importActual<typeof import('@tanstack/react-query')>(
-    '@tanstack/react-query',
-  );
+  const actual =
+    await vi.importActual<typeof import('@tanstack/react-query')>('@tanstack/react-query');
 
   return {
     ...actual,
@@ -91,17 +90,17 @@ describe('LoginForm', () => {
     renderWithQueryClient(<LoginForm />);
 
     expect(screen.getByLabelText(/Email/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Пароль/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Войти/i })).toBeInTheDocument();
+    expect(screen.getByLabelText(/Password/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Log in/i })).toBeInTheDocument();
   });
 
   it('shows validation errors for empty fields', async () => {
     renderWithQueryClient(<LoginForm />);
     const user = userEvent.setup();
-    await user.click(screen.getByRole('button', { name: /Войти/i }));
+    await user.click(screen.getByRole('button', { name: /Log in/i }));
 
-    expect(await screen.findByText(/Введите корректный email/i)).toBeInTheDocument();
-    expect(await screen.findByText(/Минимум 8 символов/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Enter a valid email/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Minimum 8 characters/i)).toBeInTheDocument();
   });
 
   it('submits form and calls login API on success', async () => {
@@ -116,9 +115,9 @@ describe('LoginForm', () => {
     renderWithQueryClient(<LoginForm />);
     const user = userEvent.setup();
     await user.type(screen.getByLabelText(/Email/i), 'test@example.com');
-    await user.type(screen.getByLabelText(/Пароль/i), 'password123');
+    await user.type(screen.getByLabelText(/Password/i), 'password123');
 
-    await user.click(screen.getByRole('button', { name: /Войти/i }));
+    await user.click(screen.getByRole('button', { name: /Log in/i }));
 
     await waitFor(
       () => {
@@ -136,8 +135,8 @@ describe('LoginForm', () => {
     renderWithQueryClient(<LoginForm />);
     const user = userEvent.setup();
     await user.type(screen.getByLabelText(/Email/i), 'test@example.com');
-    await user.type(screen.getByLabelText(/Пароль/i), 'password123');
-    await user.click(screen.getByRole('button', { name: /Войти/i }));
+    await user.type(screen.getByLabelText(/Password/i), 'password123');
+    await user.click(screen.getByRole('button', { name: /Log in/i }));
 
     expect(await screen.findByText(/Invalid credentials|Network Error/i)).toBeInTheDocument();
   });
