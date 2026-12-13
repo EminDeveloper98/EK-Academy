@@ -6,7 +6,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useMutation } from '@tanstack/react-query';
-import { GraduationCap, Check } from 'lucide-react';
+import { Check } from 'lucide-react';
+import { BrandLogo } from '@/components/layout/brand-logo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -68,10 +69,7 @@ export default function RegisterForm() {
     <div className="grid min-h-screen lg:grid-cols-[1fr_520px]">
       <div className="surface-grid hidden flex-col justify-between border-r border-[var(--border)] p-10 lg:flex">
         <Link href="/" className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-white">
-            <GraduationCap className="h-5 w-5" />
-          </div>
-          <span className="font-display text-xl font-bold">EK Academy</span>
+          <BrandLogo />
         </Link>
         <div className="mx-auto max-w-lg">
           <p className="text-sm font-semibold text-brand-600">
@@ -108,10 +106,7 @@ export default function RegisterForm() {
       <main className="flex items-center justify-center bg-[var(--card)] px-5 py-10 sm:px-10">
         <div className="w-full max-w-md">
           <Link href="/" className="mb-8 flex items-center gap-2 lg:hidden">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-white">
-              <GraduationCap className="h-5 w-5" />
-            </div>
-            <span className="font-display text-xl font-bold">EK Academy</span>
+            <BrandLogo />
           </Link>
           <p className="text-sm font-semibold text-brand-600">Create your account</p>
           <h1 className="mt-2 font-display text-3xl font-semibold">

@@ -24,6 +24,7 @@ import { logoutAndClearAuth, selectAuthUser, selectIsAuthenticated } from '@/sto
 import { cn } from '@/lib/utils';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { Button } from '@/components/ui/button';
+import { BrandLogo } from '@/components/layout/brand-logo';
 
 type DashboardRole = 'STUDENT' | 'TEACHER' | 'ADMIN';
 
@@ -94,10 +95,7 @@ export function DashboardLayout({ children, role }: DashboardLayoutProps) {
     <>
       <div className="flex h-16 items-center px-5">
         <Link href="/" className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white">
-            <GraduationCap className="h-4 w-4" />
-          </div>
-          <span className="font-display text-lg font-bold">EK Academy</span>
+          <BrandLogo markClassName="h-8 w-8" textClassName="text-lg" />
         </Link>
       </div>
       <nav className="mt-3 flex-1 space-y-1 px-3" aria-label="Dashboard navigation">
@@ -173,7 +171,7 @@ export function DashboardLayout({ children, role }: DashboardLayoutProps) {
             >
               <Menu className="h-5 w-5" />
             </Button>
-            <span className="font-display text-lg font-bold">EK Academy</span>
+            <BrandLogo markClassName="h-8 w-8" textClassName="text-lg" />
           </div>
           <div className="ml-auto flex items-center gap-2">
             <ThemeToggle />

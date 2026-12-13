@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 520" role="img" aria-label="EK Academy">
+  <defs>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12366f"/>
+      <stop offset="1" stop-color="#0879d2"/>
+    </linearGradient>
+  </defs>
+  <g fill="#092d61">
+    <path d="M12 203 L260 102 L508 203 L260 306 Z"/>
+    <path d="M82 231 L204 281 L82 281 Z"/>
+    <path d="M438 231 L316 281 L438 281 Z"/>
+  </g>
+  <path d="M463 284 C458 269 458 251 458 237 C458 220 466 211 475 211 C484 211 492 220 492 237 C492 251 492 269 487 284 Z" fill="#092d61"/>
+  <circle cx="475" cy="204" r="18" fill="#092d61"/>
+  <g fill="#092d61">
+    <path d="M72 314 H256 V362 H132 V403 H244 V449 H132 V492 H268 V540 H72 Z" transform="translate(0 -20)"/>
+  </g>
+  <path d="M302 324 L347 324 L446 423 L347 520 L302 520 L401 423 Z" fill="url(#blue)" transform="translate(-8 -15)"/>
+  <path d="M302 324 L347 324 L446 423 L347 520 L302 520 L401 423 Z" fill="#0879d2" transform="translate(-8 -15)" opacity=".98"/>
+  <path d="M255 365 L255 513 L286 482 L286 346 Z" fill="#092d61"/>
+  <path d="M286 346 L438 280 L438 348 L370 379 L286 453 Z" fill="#092d61"/>
+</svg>

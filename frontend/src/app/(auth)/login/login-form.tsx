@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useMutation } from '@tanstack/react-query';
-import { GraduationCap, ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -14,6 +14,7 @@ import { authApi } from '@/api/auth.api';
 import { authenticate } from '@/store/features/auth';
 import { useAppDispatch } from '@/store/hooks';
 import { getErrorMessage } from '@/lib/api-client';
+import { BrandLogo } from '@/components/layout/brand-logo';
 
 const loginSchema = z.object({
   email: z.string().email('Enter a valid email'),
@@ -56,12 +57,9 @@ export default function LoginForm() {
 
   return (
     <div className="grid min-h-screen lg:grid-cols-[1fr_480px]">
-      <div className="surface-grid hidden flex-col justify-between border-r border-[var(--border)] p-10 lg:flex">
+      <div className="surface-grid hidden flex-col justify-between border-r     p-10 lg:flex">
         <Link href="/" className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-white">
-            <GraduationCap className="h-5 w-5" />
-          </div>
-          <span className="font-display text-xl font-bold">EK Academy</span>
+          <BrandLogo />
         </Link>
         <div className="mx-auto max-w-lg">
           <p className="text-sm font-semibold text-brand-600">A better way to learn</p>
@@ -81,10 +79,7 @@ export default function LoginForm() {
       <main className="flex items-center justify-center bg-[var(--card)] px-5 py-12 sm:px-10">
         <div className="w-full max-w-sm">
           <Link href="/" className="mb-10 flex items-center gap-2 lg:hidden">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-white">
-              <GraduationCap className="h-5 w-5" />
-            </div>
-            <span className="font-display text-xl font-bold">EK Academy</span>
+            <BrandLogo />
           </Link>
           <p className="text-sm font-semibold text-brand-600">Welcome back</p>
           <h1 className="mt-2 font-display text-3xl font-semibold">Log in to your account</h1>

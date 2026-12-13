@@ -2,13 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, X, GraduationCap } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { logoutAndClearAuth, selectAuthUser, selectIsAuthenticated } from '@/store/features/auth';
 import { cn } from '@/lib/utils';
+import { BrandLogo } from '@/components/layout/brand-logo';
 
 const navLinks = [
   { href: '/teachers', label: 'Find a tutor' },
@@ -29,10 +30,7 @@ export function Header() {
     <header className="sticky top-0 z-50 border-b border-[var(--border)] bg-[color:var(--background)]/92 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-2.5" aria-label="EK Academy home">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-white shadow-sm">
-            <GraduationCap className="h-5 w-5" />
-          </div>
-          <span className="font-display text-xl font-bold tracking-tight">EK Academy</span>
+          <BrandLogo />
         </Link>
 
         <nav className="hidden items-center gap-7 md:flex" aria-label="Primary navigation">

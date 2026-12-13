@@ -34,7 +34,7 @@ export function HeroSection() {
 
           <form
             onSubmit={handleSearch}
-            className="mt-8 flex max-w-xl flex-col gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--card)] p-2 shadow-lg shadow-slate-900/5 sm:flex-row"
+            className="mt-8 flex max-w-xl flex-col gap-2 rounded-xl border border-(--border-strong) bg-[var(--card)] p-2 shadow-lg shadow-slate-900/5 sm:flex-row"
           >
             <div className="relative flex-1">
               <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />

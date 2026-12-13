@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { GraduationCap } from 'lucide-react';
+import { BrandLogo } from '@/components/layout/brand-logo';
 
 const sections = [
   {
@@ -33,10 +33,7 @@ export function Footer() {
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
           <div>
             <Link href="/" className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-white">
-                <GraduationCap className="h-5 w-5" />
-              </div>
-              <span className="font-display text-xl font-bold text-white">EK Academy</span>
+              <BrandLogo textClassName="text-white" />
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-6 text-slate-400">
               A modern marketplace for personal online language learning.
