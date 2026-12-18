@@ -41,7 +41,7 @@ export default function LoginForm() {
   const mutation = useMutation({
     mutationFn: authApi.login,
     onSuccess: (data) => {
-      dispatch(authenticate(data.user, data.accessToken, data.refreshToken));
+      dispatch(authenticate(data.user, data.accessToken));
       const dashboard =
         data.user.role === 'ADMIN'
           ? '/admin'
@@ -57,7 +57,7 @@ export default function LoginForm() {
 
   return (
     <div className="grid min-h-screen lg:grid-cols-[1fr_480px]">
-      <div className="surface-grid hidden flex-col justify-between border-r     p-10 lg:flex">
+      <div className="surface-grid hidden flex-col justify-between border-r p-10 lg:flex">
         <Link href="/" className="flex items-center gap-2.5">
           <BrandLogo />
         </Link>
@@ -76,7 +76,7 @@ export default function LoginForm() {
         </p>
       </div>
 
-      <main className="flex items-center justify-center bg-[var(--card)] px-5 py-12 sm:px-10">
+      <main className="flex items-center justify-center bg-(--card) px-5 py-12 sm:px-10">
         <div className="w-full max-w-sm">
           <Link href="/" className="mb-10 flex items-center gap-2 lg:hidden">
             <BrandLogo />
@@ -95,7 +95,7 @@ export default function LoginForm() {
                 {...register('email')}
               />
               {errors.email && (
-                <p className="mt-1.5 text-sm text-[var(--danger)]">{errors.email.message}</p>
+                <p className="mt-1.5 text-sm text-(--danger)">{errors.email.message}</p>
               )}
             </div>
             <div>
@@ -110,11 +110,11 @@ export default function LoginForm() {
                 {...register('password')}
               />
               {errors.password && (
-                <p className="mt-1.5 text-sm text-[var(--danger)]">{errors.password.message}</p>
+                <p className="mt-1.5 text-sm text-(--danger)">{errors.password.message}</p>
               )}
             </div>
             {errors.root && (
-              <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-[var(--danger)] dark:border-red-900 dark:bg-red-950/30">
+              <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-(--danger) dark:border-red-900 dark:bg-red-950/30">
                 {errors.root.message}
               </p>
             )}

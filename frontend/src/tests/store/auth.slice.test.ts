@@ -43,21 +43,20 @@ describe('auth slice', () => {
   it('sets auth state and saves tokens', () => {
     const store = createAuthStore();
 
-    store.dispatch(authenticate(mockUser, 'access-token', 'refresh-token'));
+    store.dispatch(authenticate(mockUser, 'access-token'));
 
     const state = store.getState();
 
     expect(selectAuthUser(state)).toEqual(mockUser);
     expect(selectIsAuthenticated(state)).toBe(true);
     expect(localStorage.getItem('accessToken')).toBe('access-token');
-    expect(localStorage.getItem('refreshToken')).toBe('refresh-token');
   });
 
   it('clears auth state on logout', () => {
     const store = createAuthStore();
     const teacher: User = { ...mockUser, id: '2', role: 'TEACHER' };
 
-    store.dispatch(authenticate(teacher, 'access-token', 'refresh-token'));
+    store.dispatch(authenticate(teacher, 'access-token'));
     store.dispatch(logoutAndClearAuth());
 
     const state = store.getState();
@@ -65,14 +64,13 @@ describe('auth slice', () => {
     expect(selectAuthUser(state)).toBeNull();
     expect(selectIsAuthenticated(state)).toBe(false);
     expect(localStorage.getItem('accessToken')).toBeNull();
-    expect(localStorage.getItem('refreshToken')).toBeNull();
   });
 
   it('updates user via setUser', () => {
     const store = createAuthStore();
     const updatedUser: User = { ...mockUser, firstName: 'Petr' };
 
-    store.dispatch(authenticate(mockUser, 'access-token', 'refresh-token'));
+    store.dispatch(authenticate(mockUser, 'access-token'));
     store.dispatch(setUser(updatedUser));
 
     expect(selectAuthUser(store.getState())).toEqual(updatedUser);

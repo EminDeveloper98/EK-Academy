@@ -44,6 +44,7 @@ model User {
   isActive      Boolean        @default(true)
   isVerified    Boolean        @default(false)
   refreshToken  String?
+  refreshTokenVersion Int @default(0)
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
   teacher       Teacher?
@@ -52,6 +53,9 @@ model User {
   notifications Notification[]
   conversations ConversationParticipant[]
 
+  @@index([role])
+  @@index([isActive])
+  @@index([createdAt])
   @@map("users")
 }
 
@@ -84,6 +88,9 @@ model Teacher {
   reviews         Review[]
   favorites       Favorite[]
 
+  @@index([isApproved])
+  @@index([isFeatured])
+  @@index([createdAt])
   @@map("teachers")
 }
 
@@ -215,6 +222,7 @@ model Schedule {
   isActive  Boolean  @default(true)
   teacher   Teacher  @relation(fields: [teacherId], references: [id], onDelete: Cascade)
 
+  @@index([teacherId, dayOfWeek])
   @@map("schedules")
 }
 
@@ -235,6 +243,8 @@ model Lesson {
   booking     Booking?
   review      Review?
 
+  @@index([teacherId, status, startTime])
+  @@index([studentId, status, startTime])
   @@map("lessons")
 }
 
@@ -253,6 +263,8 @@ model Booking {
   student   Student       @relation(fields: [studentId], references: [id], onDelete: Cascade)
   lesson    Lesson?       @relation(fields: [lessonId], references: [id], onDelete: SetNull)
 
+  @@index([teacherId, startTime])
+  @@index([studentId, startTime])
   @@map("bookings")
 }
 
@@ -270,6 +282,7 @@ model Review {
   student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
   lesson    Lesson?  @relation(fields: [lessonId], references: [id], onDelete: SetNull)
 
+  @@index([teacherId, studentId, lessonId])
   @@map("reviews")
 }
 

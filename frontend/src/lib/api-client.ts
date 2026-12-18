@@ -1,6 +1,7 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
+let refreshPromise: Promise<string> | null = null;
 
 export const api = axios.create({
   baseURL: API_URL,
@@ -10,7 +11,7 @@ export const api = axios.create({
 
 api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   if (typeof window !== 'undefined') {
-    const token = localStorage.getItem('accessToken');
+    const token = window.localStorage.getItem('accessToken');
     if (token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -21,30 +22,43 @@ api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
 api.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
-    const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
+    const originalRequest = error.config as
+      (InternalAxiosRequestConfig & { _retry?: boolean }) | undefined;
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    if (error.response?.status === 401 && originalRequest && !originalRequest._retry) {
       originalRequest._retry = true;
 
-      const refreshToken = localStorage.getItem('refreshToken');
-      if (refreshToken) {
-        try {
-          const { data } = await axios.post(`${API_URL}/auth/refresh`, { refreshToken });
-          const tokens = data.data;
-          localStorage.setItem('accessToken', tokens.accessToken);
-          localStorage.setItem('refreshToken', tokens.refreshToken);
+      if (!refreshPromise) {
+        refreshPromise = axios
+          .post(`${API_URL}/auth/refresh`, {}, { withCredentials: true })
+          .then((response) => {
+            const payload = response.data?.data as { accessToken?: string } | undefined;
+            if (!payload?.accessToken) {
+              throw new Error('Refresh response did not include an access token');
+            }
+            window.localStorage.setItem('accessToken', payload.accessToken);
+            return payload.accessToken;
+          })
+          .finally(() => {
+            refreshPromise = null;
+          });
+      }
 
-          if (originalRequest.headers) {
-            originalRequest.headers.Authorization = `Bearer ${tokens.accessToken}`;
-          }
-          return api(originalRequest);
-        } catch {
-          localStorage.removeItem('accessToken');
-          localStorage.removeItem('refreshToken');
-          if (typeof window !== 'undefined') {
-            window.location.href = '/login';
+      try {
+        const accessToken = await refreshPromise;
+        if (originalRequest.headers) {
+          originalRequest.headers.Authorization = `Bearer ${accessToken}`;
+        }
+        return api(originalRequest);
+      } catch {
+        if (typeof window !== 'undefined') {
+          window.localStorage.removeItem('accessToken');
+          window.localStorage.removeItem('ek-auth');
+          if (!window.location.pathname.startsWith('/login')) {
+            window.location.assign('/login');
           }
         }
+        return Promise.reject(error);
       }
     }
 

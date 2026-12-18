@@ -22,6 +22,8 @@ export interface AuthUser {
 
 @Injectable()
 export class AuthService {
+  private refreshLocks = new Map<string, Promise<unknown>>();
+
   constructor(
     private prisma: PrismaService,
     private jwtService: JwtService,
@@ -35,7 +37,7 @@ export class AuthService {
     }
 
     const hashedPassword = await bcrypt.hash(dto.password, 12);
-    const role = dto.role || Role.STUDENT;
+    const role = Role.STUDENT;
 
     const user = await this.prisma.user.create({
       data: {
@@ -44,14 +46,7 @@ export class AuthService {
         firstName: dto.firstName,
         lastName: dto.lastName,
         role,
-        ...(role === Role.STUDENT && { student: { create: {} } }),
-        ...(role === Role.TEACHER && {
-          teacher: {
-            create: {
-              slug: `${dto.firstName.toLowerCase()}-${dto.lastName.toLowerCase()}-${Date.now()}`,
-            },
-          },
-        }),
+        student: { create: {} },
       },
     });
 
@@ -85,14 +80,20 @@ export class AuthService {
   }
 
   async refreshTokens(refreshToken: string) {
-    try {
-      const payload = this.jwtService.verify<{ sub: string; email: string; role: Role }>(
-        refreshToken,
-        { secret: this.config.get<string>('JWT_REFRESH_SECRET') },
-      );
+    let payload: { sub: string; email: string; role: Role };
 
+    try {
+      payload = this.jwtService.verify<{ sub: string; email: string; role: Role }>(refreshToken, {
+        secret: this.config.getOrThrow<string>('JWT_REFRESH_SECRET'),
+      });
+    } catch {
+      throw new UnauthorizedException('Invalid refresh token');
+    }
+
+    const previous = this.refreshLocks.get(payload.sub) ?? Promise.resolve();
+    const operation = async (): Promise<AuthTokens> => {
       const user = await this.prisma.user.findUnique({ where: { id: payload.sub } });
-      if (!user || !user.refreshToken) {
+      if (!user || !user.isActive || !user.refreshToken) {
         throw new UnauthorizedException('Invalid refresh token');
       }
 
@@ -103,10 +104,20 @@ export class AuthService {
 
       const tokens = await this.generateTokens(user.id, user.email, user.role);
       await this.updateRefreshToken(user.id, tokens.refreshToken);
-
       return tokens;
+    };
+
+    const lock = previous.then(operation, operation);
+    this.refreshLocks.set(payload.sub, lock);
+
+    try {
+      return await lock;
     } catch {
       throw new UnauthorizedException('Invalid refresh token');
+    } finally {
+      if (this.refreshLocks.get(payload.sub) === lock) {
+        this.refreshLocks.delete(payload.sub);
+      }
     }
   }
 
@@ -123,12 +134,14 @@ export class AuthService {
 
     const [accessToken, refreshToken] = await Promise.all([
       this.jwtService.signAsync(payload, {
-        secret: this.config.get<string>('JWT_SECRET'),
-        expiresIn: (this.config.get<string>('JWT_EXPIRES_IN') || '15m') as `${number}${'s' | 'm' | 'h' | 'd'}`,
+        secret: this.config.getOrThrow<string>('JWT_SECRET'),
+        expiresIn: (this.config.get<string>('JWT_EXPIRES_IN') ||
+          '15m') as `${number}${'s' | 'm' | 'h' | 'd'}`,
       }),
       this.jwtService.signAsync(payload, {
-        secret: this.config.get<string>('JWT_REFRESH_SECRET'),
-        expiresIn: (this.config.get<string>('JWT_REFRESH_EXPIRES_IN') || '7d') as `${number}${'s' | 'm' | 'h' | 'd'}`,
+        secret: this.config.getOrThrow<string>('JWT_REFRESH_SECRET'),
+        expiresIn: (this.config.get<string>('JWT_REFRESH_EXPIRES_IN') ||
+          '7d') as `${number}${'s' | 'm' | 'h' | 'd'}`,
       }),
     ]);
 

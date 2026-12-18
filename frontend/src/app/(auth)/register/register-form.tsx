@@ -53,11 +53,15 @@ export default function RegisterForm() {
         password: data.password,
         firstName: data.firstName,
         lastName: data.lastName,
-        role,
       }),
     onSuccess: (data) => {
-      dispatch(authenticate(data.user, data.accessToken, data.refreshToken));
-      const dashboard = role === 'TEACHER' ? '/teacher' : '/student';
+      dispatch(authenticate(data.user, data.accessToken));
+      const dashboard =
+        data.user.role === 'ADMIN'
+          ? '/admin'
+          : data.user.role === 'TEACHER'
+            ? '/teacher'
+            : '/student';
       router.push(dashboard);
     },
     onError: (error) => {
@@ -67,7 +71,7 @@ export default function RegisterForm() {
 
   return (
     <div className="grid min-h-screen lg:grid-cols-[1fr_520px]">
-      <div className="surface-grid hidden flex-col justify-between border-r border-[var(--border)] p-10 lg:flex">
+      <div className="surface-grid hidden flex-col justify-between border-r border-(--border) p-10 lg:flex">
         <Link href="/" className="flex items-center gap-2.5">
           <BrandLogo />
         </Link>
@@ -103,7 +107,7 @@ export default function RegisterForm() {
         <p className="text-sm text-slate-500">Secure registration · Role-based workspace</p>
       </div>
 
-      <main className="flex items-center justify-center bg-[var(--card)] px-5 py-10 sm:px-10">
+      <main className="flex items-center justify-center bg-(--card) px-5 py-10 sm:px-10">
         <div className="w-full max-w-md">
           <Link href="/" className="mb-8 flex items-center gap-2 lg:hidden">
             <BrandLogo />
@@ -123,7 +127,7 @@ export default function RegisterForm() {
                   {...register('firstName')}
                 />
                 {errors.firstName && (
-                  <p className="mt-1.5 text-sm text-[var(--danger)]">{errors.firstName.message}</p>
+                  <p className="mt-1.5 text-sm text-(--danger)">{errors.firstName.message}</p>
                 )}
               </div>
               <div>
@@ -135,7 +139,7 @@ export default function RegisterForm() {
                   {...register('lastName')}
                 />
                 {errors.lastName && (
-                  <p className="mt-1.5 text-sm text-[var(--danger)]">{errors.lastName.message}</p>
+                  <p className="mt-1.5 text-sm text-(--danger)">{errors.lastName.message}</p>
                 )}
               </div>
             </div>
@@ -150,7 +154,7 @@ export default function RegisterForm() {
                 {...register('email')}
               />
               {errors.email && (
-                <p className="mt-1.5 text-sm text-[var(--danger)]">{errors.email.message}</p>
+                <p className="mt-1.5 text-sm text-(--danger)">{errors.email.message}</p>
               )}
             </div>
             <div>
@@ -163,7 +167,7 @@ export default function RegisterForm() {
                 {...register('password')}
               />
               {errors.password && (
-                <p className="mt-1.5 text-sm text-[var(--danger)]">{errors.password.message}</p>
+                <p className="mt-1.5 text-sm text-(--danger)">{errors.password.message}</p>
               )}
             </div>
             <div>
@@ -176,14 +180,12 @@ export default function RegisterForm() {
                 {...register('confirmPassword')}
               />
               {errors.confirmPassword && (
-                <p className="mt-1.5 text-sm text-[var(--danger)]">
-                  {errors.confirmPassword.message}
-                </p>
+                <p className="mt-1.5 text-sm text-(--danger)">{errors.confirmPassword.message}</p>
               )}
             </div>
 
             {errors.root && (
-              <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-[var(--danger)] dark:border-red-900 dark:bg-red-950/30">
+              <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-(--danger) dark:border-red-900 dark:bg-red-950/30">
                 {errors.root.message}
               </p>
             )}
