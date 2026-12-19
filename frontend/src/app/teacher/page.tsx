@@ -1,13 +1,12 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { Users, BookOpen, Star, DollarSign, Calendar, ArrowRight, AlertCircle } from 'lucide-react';
+import { Users, BookOpen, Star, Calendar, ArrowRight, AlertCircle, Clock } from 'lucide-react';
 import Link from 'next/link';
 import { DashboardLayout } from '@/components/dashboard/dashboard-layout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { teacherApi } from '@/api/dashboard.api';
-import { formatPrice } from '@/lib/utils';
 
 export default function TeacherDashboardPage() {
   const { data, isLoading, isError } = useQuery({
@@ -35,7 +34,7 @@ export default function TeacherDashboardPage() {
     { label: 'Students', value: data.stats.studentCount, icon: Users },
     { label: 'Lessons', value: data.stats.lessonCount, icon: BookOpen },
     { label: 'Rating', value: data.stats.rating.toFixed(1), icon: Star },
-    { label: 'Earnings', value: formatPrice(data.stats.totalEarnings), icon: DollarSign },
+    { label: 'Pending bookings', value: data.stats.pendingBookings, icon: Clock },
   ];
 
   return (

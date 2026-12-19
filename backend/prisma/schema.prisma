@@ -265,6 +265,7 @@ model Booking {
 
   @@index([teacherId, startTime])
   @@index([studentId, startTime])
+  @@index([teacherId, status, startTime])
   @@map("bookings")
 }
 
@@ -283,6 +284,7 @@ model Review {
   lesson    Lesson?  @relation(fields: [lessonId], references: [id], onDelete: SetNull)
 
   @@index([teacherId, studentId, lessonId])
+  @@index([teacherId, isVisible, createdAt])
   @@map("reviews")
 }
 
@@ -295,6 +297,7 @@ model Favorite {
   student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
   @@unique([teacherId, studentId])
+  @@index([studentId, createdAt])
   @@map("favorites")
 }
 
@@ -305,6 +308,7 @@ model Conversation {
   participants ConversationParticipant[]
   messages     Message[]
 
+  @@index([updatedAt])
   @@map("conversations")
 }
 
@@ -316,6 +320,7 @@ model ConversationParticipant {
   user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([conversationId, userId])
+  @@index([userId])
   @@map("conversation_participants")
 }
 
@@ -329,6 +334,8 @@ model Message {
   conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   sender         User         @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
 
+  @@index([conversationId, createdAt])
+  @@index([senderId, createdAt])
   @@map("messages")
 }
 
@@ -343,5 +350,6 @@ model Notification {
   createdAt DateTime         @default(now())
   user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([userId, isRead, createdAt])
   @@map("notifications")
 }

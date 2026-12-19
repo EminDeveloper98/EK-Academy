@@ -3,9 +3,9 @@
 ## Current status
 
 - Audit phase: COMPLETE
-- Remediation started: NO
-- Next phase: Phase 2 — Security and Authentication
-- Working tree at inspection start: clean
+- Remediation started: YES
+- Current phase: Phase 4 — Booking and lesson lifecycle
+- Working tree initially clean at audit start; current modifications are documented by Git status.
 
 ## Baseline quality
 
@@ -55,15 +55,43 @@ None — implementation not yet authorized after initial audit report.
 
 ## Phase 2 — Security and Authentication
 
-Status: IN PROGRESS, core implementation complete.
+Status: IN PROGRESS — core implementation present, full acceptance criteria not met.
 
-- Public registration role escalation removed.
+- Public registration role escalation removed; regression test covers STUDENT profile creation.
 - JWT fallback removed and startup secret validation added.
 - Refresh cookie support and frontend one-flight refresh added.
-- Inactive refresh rejection and per-user refresh serialization added.
-- Helmet, payload limit, and throttling added.
-- Backend auth tests: 3 passed across 2 files.
-- Frontend tests: 38 passed across 11 files.
-- Backend direct TypeScript check passed.
-- Frontend direct TypeScript check passed.
-- Backend Nest CLI build remains blocked by the local CLI/dependency layout and is recorded as NOT VERIFIED.
+- Inactive refresh rejection and process-local per-user refresh serialization added; multi-process refresh-token rotation remains unresolved.
+- Helmet, a 1 MB JSON body limit, and global/auth endpoint throttling added.
+- Backend tests: 2 files, 3 tests passed; backend direct TypeScript check exit code 0.
+- Frontend tests: 11 files, 38 tests passed; frontend TypeScript check exit code 0.
+- Frontend build passed after frontend auth changes.
+- Backend Nest CLI build is blocked by local dependency resolution: CLI attempts to resolve `backend/node_modules/@nestjs/cli/commands` but cannot, even though workspace CLI files are present. Do not claim backend build passed for current code.
+- Cookie, CSRF, startup, cross-process, and distributed rate-limit behavior remains NOT VERIFIED.
+
+## Phase 3 — Database and Prisma
+
+Status: SCHEMA VALIDATED; MIGRATION WORK BLOCKED by unavailable configured local PostgreSQL and absent migration history.
+
+- Added composite indexes for booking, review, favorite, messaging, participant, conversation, and notification query paths.
+- Confirmed `Review.lessonId` already has a unique constraint when non-null; corrected the audit statement that had called it missing.
+- Prisma Client generation: PASS (v6.19.3).
+- Prisma schema validation: PASS.
+- Backend TypeScript check: exit code 0.
+- Backend tests: 2 files, 3 tests passed.
+- Read-only Prisma migration status: BLOCKED, P1001 reaching configured `localhost:51218` (`template1`). No migrations or schema changes were applied.
+- Do not create/apply a baseline until existing database schema and data can be inventoried safely.
+
+## Phase 4 — Booking and lesson lifecycle
+
+Status: APPLICATION CHANGES TESTED; DATABASE INTEGRATION BLOCKED.
+
+- Booking creation and teacher status transitions use interactive transactions and teacher-keyed PostgreSQL transaction advisory locks.
+- Conflict detection covers overlapping active bookings and scheduled lessons.
+- Confirmation creates and links a lesson atomically; cancellation updates linked scheduled lessons atomically.
+- Booking controller now requires STUDENT for create and TEACHER for confirm/cancel.
+- Added booking service unit tests: 4 tests for overlap, transaction creation, confirmation, and cancellation.
+- Backend TypeScript check: exit code 0.
+- Backend tests: 3 files, 7 tests passed.
+- Backend Nest CLI build: FAIL/BLOCKED by local CLI resolution (`@nestjs/cli/commands` cannot resolve under current dependency layout).
+- PostgreSQL integration/concurrent request verification: BLOCKED, configured server at localhost:51218 is unreachable.
+- Schedule-timezone validation remains deferred because the schema has no teacher timezone field or defined timezone policy.

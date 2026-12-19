@@ -28,6 +28,9 @@ describe('AuthService security', () => {
   };
 
   const config = {
+    get: vi.fn((key: string) =>
+      key === 'JWT_EXPIRES_IN' ? '15m' : key === 'JWT_REFRESH_EXPIRES_IN' ? '7d' : undefined,
+    ),
     getOrThrow: vi.fn((key: string) => (key === 'JWT_SECRET' ? 'access-secret' : 'refresh-secret')),
   };
 

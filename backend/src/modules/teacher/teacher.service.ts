@@ -1,5 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { LessonStatus } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
+import { UpdateTeacherProfileDto } from './dto/update-teacher-profile.dto';
+import { ScheduleIntervalDto } from './dto/update-teacher-schedule.dto';
 
 @Injectable()
 export class TeacherDashboardService {
@@ -8,7 +11,14 @@ export class TeacherDashboardService {
   async getDashboard(userId: string) {
     const teacher = await this.prisma.teacher.findUnique({
       where: { userId },
-      include: { user: true },
+      select: {
+        id: true,
+        slug: true,
+        isApproved: true,
+        rating: true,
+        reviewCount: true,
+        user: { select: { firstName: true, lastName: true, avatar: true } },
+      },
     });
 
     if (!teacher) {
@@ -17,7 +27,7 @@ export class TeacherDashboardService {
 
     const now = new Date();
 
-    const [upcomingLessons, completedLessons, pendingBookings, students, reviews] =
+    const [upcomingLessons, completedLessons, lessonCount, pendingBookings, students, reviews] =
       await Promise.all([
         this.prisma.lesson.findMany({
           where: { teacherId: teacher.id, status: 'SCHEDULED', startTime: { gte: now } },
@@ -32,9 +42,15 @@ export class TeacherDashboardService {
           },
         }),
         this.prisma.lesson.count({ where: { teacherId: teacher.id, status: 'COMPLETED' } }),
+        this.prisma.lesson.count({
+          where: { teacherId: teacher.id, status: { not: LessonStatus.CANCELLED } },
+        }),
         this.prisma.booking.count({ where: { teacherId: teacher.id, status: 'PENDING' } }),
         this.prisma.lesson.findMany({
-          where: { teacherId: teacher.id },
+          where: {
+            teacherId: teacher.id,
+            status: { in: [LessonStatus.SCHEDULED, LessonStatus.COMPLETED] },
+          },
           distinct: ['studentId'],
           select: { studentId: true },
         }),
@@ -52,11 +68,6 @@ export class TeacherDashboardService {
         }),
       ]);
 
-    const completedWithPrice = await this.prisma.lesson.aggregate({
-      where: { teacherId: teacher.id, status: 'COMPLETED' },
-      _sum: { price: true },
-    });
-
     return {
       profile: {
         id: teacher.id,
@@ -68,12 +79,11 @@ export class TeacherDashboardService {
       },
       stats: {
         studentCount: students.length,
-        lessonCount: teacher.lessonCount,
+        lessonCount,
         rating: teacher.rating,
         reviewCount: teacher.reviewCount,
         completedLessons,
         pendingBookings,
-        totalEarnings: Number(completedWithPrice._sum.price || 0),
       },
       upcomingLessons,
       recentReviews: reviews,
@@ -90,42 +100,93 @@ export class TeacherDashboardService {
     });
   }
 
-  async updateSchedule(
-    userId: string,
-    schedules: { dayOfWeek: number; startTime: string; endTime: string }[],
-  ) {
+  async getProfile(userId: string) {
+    const teacher = await this.prisma.teacher.findUnique({
+      where: { userId },
+      select: {
+        id: true,
+        slug: true,
+        headline: true,
+        bio: true,
+        videoUrl: true,
+        hourlyRate: true,
+        rating: true,
+        reviewCount: true,
+        isApproved: true,
+        user: { select: { firstName: true, lastName: true, avatar: true } },
+      },
+    });
+
+    if (!teacher) throw new NotFoundException('Teacher not found');
+    return { ...teacher, hourlyRate: Number(teacher.hourlyRate) };
+  }
+
+  async updateSchedule(userId: string, schedules: ScheduleIntervalDto[]) {
     const teacher = await this.prisma.teacher.findUnique({ where: { userId } });
     if (!teacher) throw new NotFoundException('Teacher not found');
 
-    await this.prisma.schedule.deleteMany({ where: { teacherId: teacher.id } });
+    this.validateSchedule(schedules);
 
-    await this.prisma.schedule.createMany({
-      data: schedules.map((s) => ({
-        teacherId: teacher.id,
-        dayOfWeek: s.dayOfWeek,
-        startTime: s.startTime,
-        endTime: s.endTime,
-      })),
+    await this.prisma.$transaction(async (transaction) => {
+      await transaction.schedule.deleteMany({ where: { teacherId: teacher.id } });
+      if (schedules.length > 0) {
+        await transaction.schedule.createMany({
+          data: schedules.map((schedule) => ({
+            teacherId: teacher.id,
+            dayOfWeek: schedule.dayOfWeek,
+            startTime: schedule.startTime,
+            endTime: schedule.endTime,
+          })),
+        });
+      }
     });
 
     return this.getSchedule(userId);
   }
 
-  async updateProfile(
-    userId: string,
-    data: {
-      headline?: string;
-      bio?: string;
-      videoUrl?: string;
-      hourlyRate?: number;
-    },
-  ) {
+  async updateProfile(userId: string, data: UpdateTeacherProfileDto) {
+    if (Object.keys(data).length === 0) {
+      throw new BadRequestException('At least one profile field must be provided');
+    }
+
     const teacher = await this.prisma.teacher.findUnique({ where: { userId } });
     if (!teacher) throw new NotFoundException('Teacher not found');
 
-    return this.prisma.teacher.update({
+    await this.prisma.teacher.update({
       where: { id: teacher.id },
       data,
     });
+    return this.getProfile(userId);
+  }
+
+  private validateSchedule(schedules: ScheduleIntervalDto[]) {
+    const scheduleByDay = new Map<number, ScheduleIntervalDto[]>();
+    const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+    for (const schedule of schedules) {
+      if (
+        !Number.isInteger(schedule.dayOfWeek) ||
+        schedule.dayOfWeek < 0 ||
+        schedule.dayOfWeek > 6 ||
+        !timePattern.test(schedule.startTime) ||
+        !timePattern.test(schedule.endTime) ||
+        schedule.startTime >= schedule.endTime
+      ) {
+        throw new BadRequestException('Schedule intervals must have valid day and time values');
+      }
+
+      const intervals = scheduleByDay.get(schedule.dayOfWeek) ?? [];
+      intervals.push(schedule);
+      scheduleByDay.set(schedule.dayOfWeek, intervals);
+    }
+
+    for (const intervals of scheduleByDay.values()) {
+      intervals.sort((left, right) => left.startTime.localeCompare(right.startTime));
+      for (let index = 1; index < intervals.length; index += 1) {
+        if (intervals[index].startTime < intervals[index - 1].endTime) {
+          throw new BadRequestException('Schedule intervals cannot overlap');
+        }
+      }
+    }
   }
 }

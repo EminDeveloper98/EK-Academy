@@ -3,8 +3,9 @@ import {
   NotFoundException,
   BadRequestException,
   ForbiddenException,
+  ConflictException,
 } from '@nestjs/common';
-import { Role } from '@prisma/client';
+import { BookingStatus, LessonStatus, Prisma, Role } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateBookingDto } from './dto/create-booking.dto';
 
@@ -33,39 +34,44 @@ export class BookingsService {
       throw new BadRequestException('End time must be after start time');
     }
 
-    if (startTime < new Date()) {
+    if (startTime <= new Date()) {
       throw new BadRequestException('Cannot book lessons in the past');
     }
 
-    const booking = await this.prisma.booking.create({
-      data: {
-        teacherId: dto.teacherId,
-        studentId: student.id,
-        startTime,
-        endTime,
-        message: dto.message,
-        status: 'PENDING',
-      },
-      include: {
-        teacher: {
-          include: {
-            user: { select: { firstName: true, lastName: true, avatar: true } },
+    return this.prisma.$transaction(async (transaction) => {
+      await this.lockTeacherSchedule(transaction, dto.teacherId);
+      await this.assertNoConflict(transaction, dto.teacherId, startTime, endTime);
+
+      const booking = await transaction.booking.create({
+        data: {
+          teacherId: dto.teacherId,
+          studentId: student.id,
+          startTime,
+          endTime,
+          message: dto.message,
+          status: BookingStatus.PENDING,
+        },
+        include: {
+          teacher: {
+            include: {
+              user: { select: { firstName: true, lastName: true, avatar: true } },
+            },
           },
         },
-      },
-    });
+      });
 
-    await this.prisma.notification.create({
-      data: {
-        userId: teacher.userId,
-        type: 'LESSON',
-        title: 'New booking request',
-        message: `You have a new lesson request`,
-        link: '/teacher/lessons',
-      },
-    });
+      await transaction.notification.create({
+        data: {
+          userId: teacher.userId,
+          type: 'LESSON',
+          title: 'New booking request',
+          message: 'You have a new lesson request',
+          link: '/teacher/lessons',
+        },
+      });
 
-    return booking;
+      return booking;
+    });
   }
 
   async findByUser(userId: string, role: Role) {
@@ -112,38 +118,108 @@ export class BookingsService {
       throw new ForbiddenException('Only teachers can update booking status');
     }
 
-    const booking = await this.prisma.booking.findUnique({
-      where: { id: bookingId },
-      include: { student: true },
-    });
-
-    if (!booking || booking.teacherId !== teacher.id) {
-      throw new NotFoundException('Booking not found');
-    }
-
-    const updated = await this.prisma.booking.update({
-      where: { id: bookingId },
-      data: { status },
-    });
-
-    if (status === 'CONFIRMED') {
-      const lesson = await this.prisma.lesson.create({
-        data: {
-          teacherId: booking.teacherId,
-          studentId: booking.studentId,
-          startTime: booking.startTime,
-          endTime: booking.endTime,
-          price: teacher.hourlyRate,
-          status: 'SCHEDULED',
-        },
-      });
-
-      await this.prisma.booking.update({
+    return this.prisma.$transaction(async (transaction) => {
+      await this.lockTeacherSchedule(transaction, teacher.id);
+      const booking = await transaction.booking.findUnique({
         where: { id: bookingId },
-        data: { lessonId: lesson.id },
+        include: { lesson: true },
       });
-    }
 
-    return updated;
+      if (!booking || booking.teacherId !== teacher.id) {
+        throw new NotFoundException('Booking not found');
+      }
+
+      if (
+        status === 'CONFIRMED' &&
+        (booking.status !== BookingStatus.PENDING || booking.lessonId !== null)
+      ) {
+        throw new ConflictException('Only pending bookings can be changed');
+      }
+
+      if (status === 'CONFIRMED') {
+        await this.assertNoConflict(
+          transaction,
+          teacher.id,
+          booking.startTime,
+          booking.endTime,
+          booking.id,
+        );
+
+        const lesson = await transaction.lesson.create({
+          data: {
+            teacherId: booking.teacherId,
+            studentId: booking.studentId,
+            startTime: booking.startTime,
+            endTime: booking.endTime,
+            price: teacher.hourlyRate,
+            status: LessonStatus.SCHEDULED,
+          },
+        });
+
+        return transaction.booking.update({
+          where: { id: bookingId, status: BookingStatus.PENDING },
+          data: { status: BookingStatus.CONFIRMED, lessonId: lesson.id },
+          include: { lesson: true },
+        });
+      }
+
+      if (booking.status !== BookingStatus.PENDING && booking.status !== BookingStatus.CONFIRMED) {
+        throw new ConflictException('Only pending or confirmed bookings can be cancelled');
+      }
+
+      if (booking.lessonId) {
+        await transaction.lesson.updateMany({
+          where: { id: booking.lessonId, status: LessonStatus.SCHEDULED },
+          data: { status: LessonStatus.CANCELLED },
+        });
+      }
+
+      return transaction.booking.update({
+        where: {
+          id: bookingId,
+          status: { in: [BookingStatus.PENDING, BookingStatus.CONFIRMED] },
+        },
+        data: { status: BookingStatus.CANCELLED },
+        include: { lesson: true },
+      });
+    });
+  }
+
+  private async lockTeacherSchedule(transaction: Prisma.TransactionClient, teacherId: string) {
+    await transaction.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${teacherId}))`;
+  }
+
+  private async assertNoConflict(
+    transaction: Prisma.TransactionClient,
+    teacherId: string,
+    startTime: Date,
+    endTime: Date,
+    excludedBookingId?: string,
+  ) {
+    const [conflictingBooking, conflictingLesson] = await Promise.all([
+      transaction.booking.findFirst({
+        where: {
+          teacherId,
+          status: { in: [BookingStatus.PENDING, BookingStatus.CONFIRMED] },
+          startTime: { lt: endTime },
+          endTime: { gt: startTime },
+          ...(excludedBookingId ? { id: { not: excludedBookingId } } : {}),
+        },
+        select: { id: true },
+      }),
+      transaction.lesson.findFirst({
+        where: {
+          teacherId,
+          status: LessonStatus.SCHEDULED,
+          startTime: { lt: endTime },
+          endTime: { gt: startTime },
+        },
+        select: { id: true },
+      }),
+    ]);
+
+    if (conflictingBooking || conflictingLesson) {
+      throw new ConflictException('The teacher is already booked for this time');
+    }
   }
 }

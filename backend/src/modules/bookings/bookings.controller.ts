@@ -2,18 +2,20 @@ import { Controller, Post, Get, Patch, Body, Param, UseGuards } from '@nestjs/co
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { BookingsService } from './bookings.service';
 import { CreateBookingDto } from './dto/create-booking.dto';
-import { JwtAuthGuard } from '../../common/guards/auth.guard';
+import { JwtAuthGuard, RolesGuard } from '../../common/guards/auth.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Role } from '@prisma/client';
+import { Roles } from '../../common/decorators/roles.decorator';
 
 @ApiTags('Bookings')
 @Controller('bookings')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, RolesGuard)
 @ApiBearerAuth()
 export class BookingsController {
   constructor(private bookingsService: BookingsService) {}
 
   @Post()
+  @Roles(Role.STUDENT)
   @ApiOperation({ summary: 'Create a booking' })
   create(@CurrentUser('sub') userId: string, @Body() dto: CreateBookingDto) {
     return this.bookingsService.create(userId, dto);
@@ -26,12 +28,14 @@ export class BookingsController {
   }
 
   @Patch(':id/confirm')
+  @Roles(Role.TEACHER)
   @ApiOperation({ summary: 'Confirm booking (teacher)' })
   confirm(@Param('id') id: string, @CurrentUser('sub') userId: string) {
     return this.bookingsService.updateStatus(id, userId, 'CONFIRMED');
   }
 
   @Patch(':id/cancel')
+  @Roles(Role.TEACHER)
   @ApiOperation({ summary: 'Cancel booking (teacher)' })
   cancel(@Param('id') id: string, @CurrentUser('sub') userId: string) {
     return this.bookingsService.updateStatus(id, userId, 'CANCELLED');

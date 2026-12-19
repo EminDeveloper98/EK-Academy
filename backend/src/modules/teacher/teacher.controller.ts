@@ -5,6 +5,8 @@ import { TeacherDashboardService } from './teacher.service';
 import { JwtAuthGuard, RolesGuard } from '../../common/guards/auth.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { UpdateTeacherProfileDto } from './dto/update-teacher-profile.dto';
+import { UpdateTeacherScheduleDto } from './dto/update-teacher-schedule.dto';
 
 @ApiTags('Teacher')
 @Controller('teacher')
@@ -26,27 +28,27 @@ export class TeacherController {
     return this.teacherService.getSchedule(userId);
   }
 
+  @Get('profile')
+  @ApiOperation({ summary: 'Get teacher profile' })
+  getProfile(@CurrentUser('sub') userId: string) {
+    return this.teacherService.getProfile(userId);
+  }
+
   @Patch('schedule')
   @ApiOperation({ summary: 'Update teacher schedule' })
   updateSchedule(
     @CurrentUser('sub') userId: string,
-    @Body() body: { schedules: { dayOfWeek: number; startTime: string; endTime: string }[] },
+    @Body() dto: UpdateTeacherScheduleDto,
   ) {
-    return this.teacherService.updateSchedule(userId, body.schedules);
+    return this.teacherService.updateSchedule(userId, dto.schedules);
   }
 
   @Patch('profile')
   @ApiOperation({ summary: 'Update teacher profile' })
   updateProfile(
     @CurrentUser('sub') userId: string,
-    @Body()
-    body: {
-      headline?: string;
-      bio?: string;
-      videoUrl?: string;
-      hourlyRate?: number;
-    },
+    @Body() dto: UpdateTeacherProfileDto,
   ) {
-    return this.teacherService.updateProfile(userId, body);
+    return this.teacherService.updateProfile(userId, dto);
   }
 }

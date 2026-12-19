@@ -1,5 +1,12 @@
 import { api } from '@/lib/api-client';
-import type { ApiResponse, StudentDashboard, TeacherDashboard, AdminDashboard } from '@/types';
+import type {
+  ApiResponse,
+  StudentDashboard,
+  TeacherDashboard,
+  AdminDashboard,
+  TeacherProfile,
+  TeacherScheduleInterval,
+} from '@/types';
 
 export const studentApi = {
   getDashboard: async () => {
@@ -16,6 +23,33 @@ export const studentApi = {
 export const teacherApi = {
   getDashboard: async () => {
     const res = await api.get<ApiResponse<TeacherDashboard>>('/teacher/dashboard');
+    return res.data.data;
+  },
+
+  getProfile: async () => {
+    const res = await api.get<ApiResponse<TeacherProfile>>('/teacher/profile');
+    return res.data.data;
+  },
+
+  updateProfile: async (data: {
+    headline?: string;
+    bio?: string;
+    videoUrl?: string | null;
+    hourlyRate?: number;
+  }) => {
+    const res = await api.patch<ApiResponse<TeacherProfile>>('/teacher/profile', data);
+    return res.data.data;
+  },
+
+  getSchedule: async () => {
+    const res = await api.get<ApiResponse<TeacherScheduleInterval[]>>('/teacher/schedule');
+    return res.data.data;
+  },
+
+  updateSchedule: async (schedules: Omit<TeacherScheduleInterval, 'id' | 'isActive'>[]) => {
+    const res = await api.patch<ApiResponse<TeacherScheduleInterval[]>>('/teacher/schedule', {
+      schedules,
+    });
     return res.data.data;
   },
 };

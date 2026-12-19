@@ -182,10 +182,34 @@ export interface TeacherDashboard {
     reviewCount: number;
     completedLessons: number;
     pendingBookings: number;
-    totalEarnings: number;
   };
   upcomingLessons: unknown[];
   recentReviews: unknown[];
+}
+
+export interface TeacherProfile {
+  id: string;
+  slug: string;
+  headline: string | null;
+  bio: string | null;
+  videoUrl: string | null;
+  hourlyRate: number;
+  rating: number;
+  reviewCount: number;
+  isApproved: boolean;
+  user: {
+    firstName: string;
+    lastName: string;
+    avatar: string | null;
+  };
+}
+
+export interface TeacherScheduleInterval {
+  id: string;
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
+  isActive: boolean;
 }
 
 export interface AdminDashboard {
