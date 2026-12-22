@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { LessonStatus } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 
 @Injectable()
@@ -17,40 +18,46 @@ export class StudentService {
 
     const now = new Date();
 
-    const [upcomingLessons, completedLessons, cancelledLessons, favorites, notifications, totalLessons] =
-      await Promise.all([
-        this.prisma.lesson.findMany({
-          where: { studentId: student.id, status: 'SCHEDULED', startTime: { gte: now } },
-          take: 5,
-          orderBy: { startTime: 'asc' },
-          include: {
-            teacher: {
-              include: {
-                user: { select: { firstName: true, lastName: true, avatar: true } },
-              },
+    const [
+      upcomingLessons,
+      completedLessons,
+      cancelledLessons,
+      favorites,
+      notifications,
+      totalLessons,
+    ] = await Promise.all([
+      this.prisma.lesson.findMany({
+        where: { studentId: student.id, status: 'SCHEDULED', startTime: { gte: now } },
+        take: 5,
+        orderBy: { startTime: 'asc' },
+        include: {
+          teacher: {
+            include: {
+              user: { select: { firstName: true, lastName: true, avatar: true } },
             },
           },
-        }),
-        this.prisma.lesson.count({ where: { studentId: student.id, status: 'COMPLETED' } }),
-        this.prisma.lesson.count({ where: { studentId: student.id, status: 'CANCELLED' } }),
-        this.prisma.favorite.findMany({
-          where: { studentId: student.id },
-          take: 5,
-          include: {
-            teacher: {
-              include: {
-                user: { select: { firstName: true, lastName: true, avatar: true } },
-              },
+        },
+      }),
+      this.prisma.lesson.count({ where: { studentId: student.id, status: 'COMPLETED' } }),
+      this.prisma.lesson.count({ where: { studentId: student.id, status: 'CANCELLED' } }),
+      this.prisma.favorite.findMany({
+        where: { studentId: student.id },
+        take: 5,
+        include: {
+          teacher: {
+            include: {
+              user: { select: { firstName: true, lastName: true, avatar: true } },
             },
           },
-        }),
-        this.prisma.notification.findMany({
-          where: { userId, isRead: false },
-          take: 10,
-          orderBy: { createdAt: 'desc' },
-        }),
-        this.prisma.lesson.count({ where: { studentId: student.id } }),
-      ]);
+        },
+      }),
+      this.prisma.notification.findMany({
+        where: { userId, isRead: false },
+        take: 10,
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.prisma.lesson.count({ where: { studentId: student.id } }),
+    ]);
 
     return {
       profile: {
@@ -94,16 +101,16 @@ export class StudentService {
     };
   }
 
-  async getLessons(userId: string, status?: string) {
+  async getLessons(userId: string, status?: LessonStatus) {
     const student = await this.prisma.student.findUnique({ where: { userId } });
     if (!student) throw new NotFoundException('Student not found');
 
-    const where: { studentId: string; status?: 'SCHEDULED' | 'COMPLETED' | 'CANCELLED' } = {
+    const where: { studentId: string; status?: LessonStatus } = {
       studentId: student.id,
     };
 
-    if (status && ['SCHEDULED', 'COMPLETED', 'CANCELLED'].includes(status)) {
-      where.status = status as 'SCHEDULED' | 'COMPLETED' | 'CANCELLED';
+    if (status) {
+      where.status = status;
     }
 
     return this.prisma.lesson.findMany({

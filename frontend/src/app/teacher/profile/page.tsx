@@ -75,12 +75,22 @@ export default function TeacherProfilePage() {
               {getErrorMessage(profileQuery.error)}
             </p>
           ) : (
-            <form onSubmit={form.handleSubmit((data) => mutation.mutate(data))} className="space-y-5">
+            <form
+              onSubmit={form.handleSubmit((data) => mutation.mutate(data))}
+              className="space-y-5"
+            >
               <div>
                 <Label htmlFor="headline">Headline</Label>
-                <Input id="headline" maxLength={120} className="mt-2" {...form.register('headline')} />
+                <Input
+                  id="headline"
+                  maxLength={120}
+                  className="mt-2"
+                  {...form.register('headline')}
+                />
                 {form.formState.errors.headline && (
-                  <p className="mt-1 text-sm text-red-600">{form.formState.errors.headline.message}</p>
+                  <p className="mt-1 text-sm text-red-600">
+                    {form.formState.errors.headline.message}
+                  </p>
                 )}
               </div>
               <div>
@@ -126,13 +136,17 @@ export default function TeacherProfilePage() {
                 </p>
               )}
               {mutation.isSuccess && (
-                <p role="status" className="text-sm text-emerald-700">Profile saved.</p>
+                <p role="status" className="text-sm text-emerald-700">
+                  Profile saved.
+                </p>
               )}
               <Button type="submit" disabled={mutation.isPending}>
                 {mutation.isPending ? 'Saving…' : 'Save profile'}
               </Button>
               <p className="text-xs text-slate-500">
-                {profileQuery.data?.isApproved ? 'Your profile is approved.' : 'Your profile is awaiting approval.'}
+                {profileQuery.data?.isApproved
+                  ? 'Your profile is approved.'
+                  : 'Your profile is awaiting approval.'}
               </p>
             </form>
           )}

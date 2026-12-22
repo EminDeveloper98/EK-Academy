@@ -89,7 +89,17 @@ export const bookingsApi = {
 
 export const usersApi = {
   getProfile: async () => {
-    const res = await api.get<ApiResponse<unknown>>('/users/profile');
+    const res = await api.get<ApiResponse<Record<string, unknown>>>('/users/profile');
+    return res.data.data;
+  },
+
+  updateProfile: async (data: {
+    firstName?: string;
+    lastName?: string;
+    phone?: string;
+    avatar?: string;
+  }) => {
+    const res = await api.patch<ApiResponse<Record<string, unknown>>>('/users/profile', data);
     return res.data.data;
   },
 };

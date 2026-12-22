@@ -92,9 +92,16 @@ export default function TeacherSchedulePage() {
           {scheduleQuery.isLoading ? (
             <div className="h-40 animate-pulse rounded-lg bg-slate-100 dark:bg-slate-900" />
           ) : scheduleQuery.isError ? (
-            <p role="alert" className="text-sm text-red-600">{getErrorMessage(scheduleQuery.error)}</p>
+            <p role="alert" className="text-sm text-red-600">
+              {getErrorMessage(scheduleQuery.error)}
+            </p>
           ) : (
-            <form onSubmit={(event) => { event.preventDefault(); mutation.mutate(); }}>
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                mutation.mutate();
+              }}
+            >
               {schedules.length === 0 ? (
                 <p className="rounded-lg border border-dashed border-[var(--border)] p-8 text-center text-sm text-slate-500">
                   No availability set. Add a time window to get started.
@@ -107,10 +114,16 @@ export default function TeacherSchedulePage() {
                         Day
                         <select
                           value={schedule.dayOfWeek}
-                          onChange={(event) => updateInterval(schedule.key, 'dayOfWeek', event.target.value)}
+                          onChange={(event) =>
+                            updateInterval(schedule.key, 'dayOfWeek', event.target.value)
+                          }
                           className="h-10 w-full rounded-md border border-[var(--border)] bg-[var(--card)] px-3"
                         >
-                          {weekdays.map((day, index) => <option key={day} value={index}>{day}</option>)}
+                          {weekdays.map((day, index) => (
+                            <option key={day} value={index}>
+                              {day}
+                            </option>
+                          ))}
                         </select>
                       </label>
                       <label className="space-y-1 text-sm font-medium">
@@ -119,7 +132,9 @@ export default function TeacherSchedulePage() {
                           type="time"
                           required
                           value={schedule.startTime}
-                          onChange={(event) => updateInterval(schedule.key, 'startTime', event.target.value)}
+                          onChange={(event) =>
+                            updateInterval(schedule.key, 'startTime', event.target.value)
+                          }
                           className="h-10 w-full rounded-md border border-[var(--border)] bg-[var(--card)] px-3"
                         />
                       </label>
@@ -129,7 +144,9 @@ export default function TeacherSchedulePage() {
                           type="time"
                           required
                           value={schedule.endTime}
-                          onChange={(event) => updateInterval(schedule.key, 'endTime', event.target.value)}
+                          onChange={(event) =>
+                            updateInterval(schedule.key, 'endTime', event.target.value)
+                          }
                           className="h-10 w-full rounded-md border border-[var(--border)] bg-[var(--card)] px-3"
                         />
                       </label>
@@ -139,7 +156,11 @@ export default function TeacherSchedulePage() {
                           variant="ghost"
                           size="icon"
                           aria-label={`Remove ${weekdays[schedule.dayOfWeek]} availability`}
-                          onClick={() => setSchedules((current) => current.filter((entry) => entry.key !== schedule.key))}
+                          onClick={() =>
+                            setSchedules((current) =>
+                              current.filter((entry) => entry.key !== schedule.key),
+                            )
+                          }
                         >
                           <Trash2 className="h-4 w-4" />
                         </Button>
@@ -149,9 +170,15 @@ export default function TeacherSchedulePage() {
                 </div>
               )}
               {mutation.isError && (
-                <p role="alert" className="mt-4 text-sm text-red-600">{getErrorMessage(mutation.error)}</p>
+                <p role="alert" className="mt-4 text-sm text-red-600">
+                  {getErrorMessage(mutation.error)}
+                </p>
               )}
-              {mutation.isSuccess && <p role="status" className="mt-4 text-sm text-emerald-700">Schedule saved.</p>}
+              {mutation.isSuccess && (
+                <p role="status" className="mt-4 text-sm text-emerald-700">
+                  Schedule saved.
+                </p>
+              )}
               <Button type="submit" className="mt-6" disabled={mutation.isPending}>
                 {mutation.isPending ? 'Saving…' : 'Save schedule'}
               </Button>

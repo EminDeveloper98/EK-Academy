@@ -1,8 +1,10 @@
-import { Controller, Get, Post, Body, Param, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, UseGuards, Query } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { MessagesService } from './messages.service';
 import { JwtAuthGuard } from '../../common/guards/auth.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { SendMessageDto } from './dto/send-message.dto';
+import { GetMessagesDto } from './dto/get-messages.dto';
 
 @ApiTags('Messages')
 @Controller('messages')
@@ -19,15 +21,19 @@ export class MessagesController {
 
   @Get('conversations/:id')
   @ApiOperation({ summary: 'Get conversation messages' })
-  getMessages(@Param('id') id: string, @CurrentUser('sub') userId: string) {
-    return this.messagesService.getMessages(id, userId);
+  getMessages(
+    @Param('id') id: string,
+    @CurrentUser('sub') userId: string,
+    @Query() query: GetMessagesDto,
+  ) {
+    return this.messagesService.getMessages(id, userId, query.limit ?? 50, query.skip ?? 0);
   }
 
   @Post('send')
   @ApiOperation({ summary: 'Send a message' })
   sendMessage(
     @CurrentUser('sub') userId: string,
-    @Body() body: { recipientId: string; content: string },
+    @Body() body: SendMessageDto,
   ) {
     return this.messagesService.sendMessage(userId, body.recipientId, body.content);
   }

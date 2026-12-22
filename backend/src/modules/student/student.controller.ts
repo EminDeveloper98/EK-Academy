@@ -5,6 +5,7 @@ import { StudentService } from './student.service';
 import { JwtAuthGuard, RolesGuard } from '../../common/guards/auth.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { GetStudentLessonsDto } from './dto/get-student-lessons.dto';
 
 @ApiTags('Student')
 @Controller('student')
@@ -22,7 +23,7 @@ export class StudentController {
 
   @Get('lessons')
   @ApiOperation({ summary: 'Get student lessons' })
-  getLessons(@CurrentUser('sub') userId: string, @Query('status') status?: string) {
-    return this.studentService.getLessons(userId, status);
+  getLessons(@CurrentUser('sub') userId: string, @Query() query: GetStudentLessonsDto) {
+    return this.studentService.getLessons(userId, query.status);
   }
 }

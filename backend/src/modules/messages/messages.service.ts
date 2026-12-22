@@ -1,5 +1,6 @@
-import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
+import { Prisma } from '@prisma/client';
 
 @Injectable()
 export class MessagesService {
@@ -39,7 +40,7 @@ export class MessagesService {
     });
   }
 
-  async getMessages(conversationId: string, userId: string) {
+  async getMessages(conversationId: string, userId: string, limit = 50, skip = 0) {
     const participant = await this.prisma.conversationParticipant.findFirst({
       where: { conversationId, userId },
     });
@@ -55,7 +56,9 @@ export class MessagesService {
           select: { id: true, firstName: true, lastName: true, avatar: true },
         },
       },
-      orderBy: { createdAt: 'asc' },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      skip,
+      take: limit,
     });
 
     await this.prisma.message.updateMany({
@@ -67,51 +70,62 @@ export class MessagesService {
   }
 
   async sendMessage(senderId: string, recipientId: string, content: string) {
-    let conversationId: string;
-    const existing = await this.findConversation(senderId, recipientId);
+    const trimmedContent = content.trim();
+    if (!trimmedContent) {
+      throw new BadRequestException('Message content cannot be empty');
+    }
+    if (trimmedContent.length > 5000) {
+      throw new BadRequestException('Message content is too long');
+    }
+    if (senderId === recipientId) {
+      throw new BadRequestException('You cannot send a message to yourself');
+    }
 
-    if (existing) {
-      conversationId = existing.id;
-    } else {
-      const created = await this.prisma.conversation.create({
+    const recipientExists = await this.prisma.user.findUnique({
+      where: { id: recipientId, isActive: true },
+    });
+
+    if (!recipientExists) {
+      throw new NotFoundException('Recipient not found');
+    }
+
+    return this.prisma.$transaction(async (transaction) => {
+      const existing = await this.findConversationInTransaction(transaction, senderId, recipientId);
+
+      const conversation = existing ?? await transaction.conversation.create({
         data: {
           participants: {
             create: [{ userId: senderId }, { userId: recipientId }],
           },
         },
       });
-      conversationId = created.id;
-    }
 
-    const message = await this.prisma.message.create({
-      data: {
-        conversationId,
-        senderId,
-        content,
-      },
-      include: {
-        sender: {
-          select: { id: true, firstName: true, lastName: true, avatar: true },
+      const message = await transaction.message.create({
+        data: { conversationId: conversation.id, senderId, content: trimmedContent },
+        include: {
+          sender: {
+            select: { id: true, firstName: true, lastName: true, avatar: true },
+          },
         },
-      },
-    });
+      });
 
-    await this.prisma.conversation.update({
-      where: { id: conversationId },
-      data: { updatedAt: new Date() },
-    });
+      await transaction.conversation.update({
+        where: { id: conversation.id },
+        data: { updatedAt: new Date() },
+      });
 
-    await this.prisma.notification.create({
-      data: {
-        userId: recipientId,
-        type: 'MESSAGE',
-        title: 'New message',
-        message: content.substring(0, 100),
-        link: '/messages',
-      },
-    });
+      await transaction.notification.create({
+        data: {
+          userId: recipientId,
+          type: 'MESSAGE',
+          title: 'New message',
+          message: trimmedContent.substring(0, 100),
+          link: '/messages',
+        },
+      });
 
-    return message;
+      return message;
+    });
   }
 
   private async findConversation(userId1: string, userId2: string) {
@@ -127,5 +141,32 @@ export class MessagesService {
     });
 
     return conversations.find((c) => c.participants.length === 2) || null;
+  }
+
+  private async findConversationInTransaction(
+    transaction: Prisma.TransactionClient,
+    userId1: string,
+    userId2: string,
+  ) {
+    const conversations = await transaction.conversation.findMany({
+      where: {
+        participants: {
+          every: {
+            userId: { in: [userId1, userId2] },
+          },
+        },
+      },
+      include: { participants: true },
+    });
+
+    return (
+      conversations.find(
+        (conversation) =>
+          conversation.participants.length === 2 &&
+          conversation.participants.every((participant) =>
+            participant.userId === userId1 || participant.userId === userId2,
+          ),
+      ) ?? null
+    );
   }
 }
