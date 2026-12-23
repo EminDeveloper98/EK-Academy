@@ -4,6 +4,8 @@ import { Role } from '@prisma/client';
 import { AdminService } from './admin.service';
 import { JwtAuthGuard, RolesGuard } from '../../common/guards/auth.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { GetAdminTeachersDto, GetAdminUsersDto, UpdateAdminUserDto } from './dto/admin.dto';
 
 @ApiTags('Admin')
 @Controller('admin')
@@ -21,30 +23,30 @@ export class AdminController {
 
   @Get('users')
   @ApiOperation({ summary: 'Get all users' })
-  getUsers(@Query('search') search?: string, @Query('role') role?: string) {
-    return this.adminService.getUsers(search, role);
+  getUsers(@Query() dto: GetAdminUsersDto) {
+    return this.adminService.getUsers(dto);
   }
 
   @Patch('users/:id')
   @ApiOperation({ summary: 'Update user' })
   updateUser(
     @Param('id') id: string,
-    @Body() body: { isActive?: boolean; role?: 'STUDENT' | 'TEACHER' | 'ADMIN' },
+    @Body() dto: UpdateAdminUserDto,
+    @CurrentUser('sub') actorId: string,
   ) {
-    return this.adminService.updateUser(id, body);
+    return this.adminService.updateUser(id, dto, actorId);
   }
 
   @Delete('users/:id')
   @ApiOperation({ summary: 'Delete user' })
-  deleteUser(@Param('id') id: string) {
-    return this.adminService.deleteUser(id);
+  deleteUser(@Param('id') id: string, @CurrentUser('sub') actorId: string) {
+    return this.adminService.deleteUser(id, actorId);
   }
 
   @Get('teachers')
   @ApiOperation({ summary: 'Get all teachers' })
-  getTeachers(@Query('approved') approved?: string) {
-    const isApproved = approved === 'true' ? true : approved === 'false' ? false : undefined;
-    return this.adminService.getTeachers(isApproved);
+  getTeachers(@Query() dto: GetAdminTeachersDto) {
+    return this.adminService.getTeachers(dto);
   }
 
   @Patch('teachers/:id/approve')

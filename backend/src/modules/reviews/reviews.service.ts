@@ -1,4 +1,11 @@
-import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ForbiddenException,
+  BadRequestException,
+  ConflictException,
+} from '@nestjs/common';
+import { LessonStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateReviewDto, UpdateReviewDto } from './dto/review.dto';
 
@@ -12,18 +19,37 @@ export class ReviewsService {
       throw new ForbiddenException('Only students can leave reviews');
     }
 
-    const review = await this.prisma.review.create({
-      data: {
-        teacherId: dto.teacherId,
-        studentId: student.id,
-        rating: dto.rating,
-        comment: dto.comment,
-        lessonId: dto.lessonId,
-      },
-    });
+    return this.prisma.$transaction(async (transaction) => {
+      const teacher = await transaction.teacher.findUnique({ where: { id: dto.teacherId } });
+      if (!teacher) throw new NotFoundException('Teacher not found');
 
-    await this.updateTeacherRating(dto.teacherId);
-    return review;
+      if (dto.lessonId) {
+        const lesson = await transaction.lesson.findUnique({ where: { id: dto.lessonId } });
+        if (!lesson) throw new NotFoundException('Lesson not found');
+        if (lesson.studentId !== student.id || lesson.teacherId !== dto.teacherId) {
+          throw new ForbiddenException('Lesson does not belong to this student and teacher');
+        }
+        if (lesson.status !== LessonStatus.COMPLETED) {
+          throw new BadRequestException('Only completed lessons can be reviewed');
+        }
+
+        const existing = await transaction.review.findUnique({ where: { lessonId: dto.lessonId } });
+        if (existing) throw new ConflictException('A review already exists for this lesson');
+      }
+
+      const review = await transaction.review.create({
+        data: {
+          teacherId: dto.teacherId,
+          studentId: student.id,
+          rating: dto.rating,
+          comment: dto.comment,
+          lessonId: dto.lessonId,
+        },
+      });
+
+      await this.updateTeacherRatingInTransaction(transaction, dto.teacherId);
+      return review;
+    });
   }
 
   async findByStudent(userId: string) {
@@ -45,34 +71,38 @@ export class ReviewsService {
 
   async update(reviewId: string, userId: string, dto: UpdateReviewDto) {
     const student = await this.prisma.student.findUnique({ where: { userId } });
-    if (!student) throw new ForbiddenException();
+    if (!student) throw new ForbiddenException('Only students can update reviews');
 
-    const review = await this.prisma.review.findUnique({ where: { id: reviewId } });
-    if (!review || review.studentId !== student.id) {
-      throw new NotFoundException('Review not found');
-    }
+    return this.prisma.$transaction(async (transaction) => {
+      const review = await transaction.review.findUnique({ where: { id: reviewId } });
+      if (!review || review.studentId !== student.id) {
+        throw new NotFoundException('Review not found');
+      }
 
-    const updated = await this.prisma.review.update({
-      where: { id: reviewId },
-      data: dto,
+      const updated = await transaction.review.update({
+        where: { id: reviewId },
+        data: dto,
+      });
+
+      await this.updateTeacherRatingInTransaction(transaction, review.teacherId);
+      return updated;
     });
-
-    await this.updateTeacherRating(review.teacherId);
-    return updated;
   }
 
   async delete(reviewId: string, userId: string) {
     const student = await this.prisma.student.findUnique({ where: { userId } });
-    if (!student) throw new ForbiddenException();
+    if (!student) throw new ForbiddenException('Only students can delete reviews');
 
-    const review = await this.prisma.review.findUnique({ where: { id: reviewId } });
-    if (!review || review.studentId !== student.id) {
-      throw new NotFoundException('Review not found');
-    }
+    return this.prisma.$transaction(async (transaction) => {
+      const review = await transaction.review.findUnique({ where: { id: reviewId } });
+      if (!review || review.studentId !== student.id) {
+        throw new NotFoundException('Review not found');
+      }
 
-    await this.prisma.review.delete({ where: { id: reviewId } });
-    await this.updateTeacherRating(review.teacherId);
-    return { message: 'Review deleted' };
+      await transaction.review.delete({ where: { id: reviewId } });
+      await this.updateTeacherRatingInTransaction(transaction, review.teacherId);
+      return { message: 'Review deleted' };
+    });
   }
 
   async getFeatured(limit = 6) {
@@ -95,14 +125,17 @@ export class ReviewsService {
     });
   }
 
-  private async updateTeacherRating(teacherId: string) {
-    const stats = await this.prisma.review.aggregate({
+  private async updateTeacherRatingInTransaction(
+    transaction: Prisma.TransactionClient,
+    teacherId: string,
+  ) {
+    const stats = await transaction.review.aggregate({
       where: { teacherId, isVisible: true },
       _avg: { rating: true },
       _count: true,
     });
 
-    await this.prisma.teacher.update({
+    await transaction.teacher.update({
       where: { id: teacherId },
       data: {
         rating: stats._avg.rating || 0,

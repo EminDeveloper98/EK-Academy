@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Search } from 'lucide-react';
 import { adminApi } from '@/api/dashboard.api';
@@ -8,14 +9,16 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 
 export default function AdminUsersPage() {
+  const [search, setSearch] = useState('');
   const {
-    data: users,
+    data,
     isLoading,
     isError,
   } = useQuery({
-    queryKey: ['admin-users'],
-    queryFn: () => adminApi.getUsers(),
+    queryKey: ['admin-users', search],
+    queryFn: () => adminApi.getUsers(search || undefined),
   });
+  const users = data?.users ?? [];
 
   return (
     <DashboardLayout role="ADMIN">
@@ -29,7 +32,12 @@ export default function AdminUsersPage() {
           <CardTitle>All users</CardTitle>
           <div className="relative hidden w-64 sm:block">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <Input placeholder="Search users" className="pl-9" />
+            <Input
+              placeholder="Search users"
+              className="pl-9"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
           </div>
         </CardHeader>
         <CardContent className="overflow-x-auto">
@@ -60,7 +68,9 @@ export default function AdminUsersPage() {
                       </span>
                     </td>
                     <td className="py-4">
-                      <span className="text-emerald-600">Active</span>
+                      <span className={user.isActive ? 'text-emerald-600' : 'text-amber-600'}>
+                        {user.isActive ? 'Active' : 'Inactive'}
+                      </span>
                     </td>
                   </tr>
                 ))}

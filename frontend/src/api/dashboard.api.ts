@@ -60,16 +60,16 @@ export const adminApi = {
     return res.data.data;
   },
 
-  getUsers: async (search?: string, role?: string) => {
-    const res = await api.get<ApiResponse<AdminDashboard['recentUsers']>>('/admin/users', {
-      params: { search, role },
+  getUsers: async (search?: string, role?: string, page = 1, limit = 20) => {
+    const res = await api.get<ApiResponse<{ users: AdminDashboard['recentUsers']; pagination: { page: number; limit: number; total: number; totalPages: number } }>>('/admin/users', {
+      params: { search, role, page, limit },
     });
     return res.data.data;
   },
 
-  getTeachers: async (approved?: boolean) => {
-    const res = await api.get<ApiResponse<unknown[]>>('/admin/teachers', {
-      params: { approved },
+  getTeachers: async (approved?: boolean, page = 1, limit = 20) => {
+    const res = await api.get<ApiResponse<{ teachers: unknown[]; pagination: { page: number; limit: number; total: number; totalPages: number } }>>('/admin/teachers', {
+      params: { approved, page, limit },
     });
     return res.data.data;
   },

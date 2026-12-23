@@ -31,10 +31,7 @@ export class MessagesController {
 
   @Post('send')
   @ApiOperation({ summary: 'Send a message' })
-  sendMessage(
-    @CurrentUser('sub') userId: string,
-    @Body() body: SendMessageDto,
-  ) {
+  sendMessage(@CurrentUser('sub') userId: string, @Body() body: SendMessageDto) {
     return this.messagesService.sendMessage(userId, body.recipientId, body.content);
   }
 }

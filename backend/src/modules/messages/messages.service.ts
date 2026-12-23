@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException, ForbiddenException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ForbiddenException,
+  BadRequestException,
+} from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Prisma } from '@prisma/client';
 
@@ -81,7 +86,7 @@ export class MessagesService {
       throw new BadRequestException('You cannot send a message to yourself');
     }
 
-    const recipientExists = await this.prisma.user.findUnique({
+    const recipientExists = await this.prisma.user.findFirst({
       where: { id: recipientId, isActive: true },
     });
 
@@ -92,13 +97,15 @@ export class MessagesService {
     return this.prisma.$transaction(async (transaction) => {
       const existing = await this.findConversationInTransaction(transaction, senderId, recipientId);
 
-      const conversation = existing ?? await transaction.conversation.create({
-        data: {
-          participants: {
-            create: [{ userId: senderId }, { userId: recipientId }],
+      const conversation =
+        existing ??
+        (await transaction.conversation.create({
+          data: {
+            participants: {
+              create: [{ userId: senderId }, { userId: recipientId }],
+            },
           },
-        },
-      });
+        }));
 
       const message = await transaction.message.create({
         data: { conversationId: conversation.id, senderId, content: trimmedContent },
@@ -163,8 +170,8 @@ export class MessagesService {
       conversations.find(
         (conversation) =>
           conversation.participants.length === 2 &&
-          conversation.participants.every((participant) =>
-            participant.userId === userId1 || participant.userId === userId2,
+          conversation.participants.every(
+            (participant) => participant.userId === userId1 || participant.userId === userId2,
           ),
       ) ?? null
     );
