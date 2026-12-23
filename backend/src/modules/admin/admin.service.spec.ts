@@ -16,7 +16,9 @@ describe('AdminService', () => {
   const service = new AdminService(prisma as unknown as PrismaService);
 
   it('rejects an administrator deactivating themselves', async () => {
-    await expect(service.deleteUser('admin-1', 'admin-1')).rejects.toBeInstanceOf(BadRequestException);
+    await expect(service.deleteUser('admin-1', 'admin-1')).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
   });
 
   it('rejects demoting the final active administrator', async () => {
@@ -33,11 +35,15 @@ describe('AdminService', () => {
       review: { findUnique: vi.fn().mockResolvedValue(null) },
     };
     const transactionPrisma = {
-      $transaction: vi.fn(async (callback: (tx: typeof transaction) => Promise<unknown>) => callback(transaction)),
+      $transaction: vi.fn(async (callback: (tx: typeof transaction) => Promise<unknown>) =>
+        callback(transaction),
+      ),
     };
     const transactionService = new AdminService(transactionPrisma as unknown as PrismaService);
 
-    await expect(transactionService.toggleReviewVisibility('missing-review')).rejects.toBeInstanceOf(NotFoundException);
+    await expect(
+      transactionService.toggleReviewVisibility('missing-review'),
+    ).rejects.toBeInstanceOf(NotFoundException);
   });
 
   it('soft-deactivates a non-self target user', async () => {

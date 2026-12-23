@@ -10,11 +10,7 @@ import { Input } from '@/components/ui/input';
 
 export default function AdminUsersPage() {
   const [search, setSearch] = useState('');
-  const {
-    data,
-    isLoading,
-    isError,
-  } = useQuery({
+  const { data, isLoading, isError } = useQuery({
     queryKey: ['admin-users', search],
     queryFn: () => adminApi.getUsers(search || undefined),
   });

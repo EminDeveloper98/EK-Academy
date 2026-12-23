@@ -29,4 +29,19 @@ export const studentApi = {
     const response = await api.get<ApiResponse<unknown[]>>('/reviews/my');
     return response.data.data;
   },
+
+  getConversations: async () => {
+    const response = await api.get<ApiResponse<unknown[]>>('/messages/conversations');
+    return response.data.data;
+  },
+
+  getConversationMessages: async (conversationId: string) => {
+    const response = await api.get<ApiResponse<unknown[]>>(`/messages/conversations/${conversationId}`);
+    return response.data.data;
+  },
+
+  sendMessage: async (recipientId: string, content: string) => {
+    const response = await api.post<ApiResponse<unknown>>('/messages/send', { recipientId, content });
+    return response.data.data;
+  },
 };

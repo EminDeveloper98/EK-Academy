@@ -61,14 +61,24 @@ export const adminApi = {
   },
 
   getUsers: async (search?: string, role?: string, page = 1, limit = 20) => {
-    const res = await api.get<ApiResponse<{ users: AdminDashboard['recentUsers']; pagination: { page: number; limit: number; total: number; totalPages: number } }>>('/admin/users', {
+    const res = await api.get<
+      ApiResponse<{
+        users: AdminDashboard['recentUsers'];
+        pagination: { page: number; limit: number; total: number; totalPages: number };
+      }>
+    >('/admin/users', {
       params: { search, role, page, limit },
     });
     return res.data.data;
   },
 
   getTeachers: async (approved?: boolean, page = 1, limit = 20) => {
-    const res = await api.get<ApiResponse<{ teachers: unknown[]; pagination: { page: number; limit: number; total: number; totalPages: number } }>>('/admin/teachers', {
+    const res = await api.get<
+      ApiResponse<{
+        teachers: unknown[];
+        pagination: { page: number; limit: number; total: number; totalPages: number };
+      }>
+    >('/admin/teachers', {
       params: { approved, page, limit },
     });
     return res.data.data;
@@ -83,6 +93,21 @@ export const bookingsApi = {
     message?: string;
   }) => {
     const res = await api.post<ApiResponse<unknown>>('/bookings', data);
+    return res.data.data;
+  },
+
+  getAll: async () => {
+    const res = await api.get<ApiResponse<unknown[]>>('/bookings');
+    return res.data.data;
+  },
+
+  confirm: async (bookingId: string) => {
+    const res = await api.patch<ApiResponse<unknown>>(`/bookings/${bookingId}/confirm`);
+    return res.data.data;
+  },
+
+  cancel: async (bookingId: string) => {
+    const res = await api.patch<ApiResponse<unknown>>(`/bookings/${bookingId}/cancel`);
     return res.data.data;
   },
 };

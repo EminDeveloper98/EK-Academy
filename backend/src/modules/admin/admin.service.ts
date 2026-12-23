@@ -60,7 +60,11 @@ export class AdminService {
     const page = dto.page ?? 1;
     const limit = dto.limit ?? 20;
     const where: {
-      OR?: { email?: { contains: string; mode: 'insensitive' }; firstName?: { contains: string; mode: 'insensitive' }; lastName?: { contains: string; mode: 'insensitive' } }[];
+      OR?: {
+        email?: { contains: string; mode: 'insensitive' };
+        firstName?: { contains: string; mode: 'insensitive' };
+        lastName?: { contains: string; mode: 'insensitive' };
+      }[];
       role?: Role;
       isActive?: boolean;
     } = {};
