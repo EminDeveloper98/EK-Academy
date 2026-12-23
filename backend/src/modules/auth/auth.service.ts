@@ -129,6 +129,27 @@ export class AuthService {
     return { message: 'Logged out successfully' };
   }
 
+  async getCurrentUser(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        email: true,
+        firstName: true,
+        lastName: true,
+        role: true,
+        avatar: true,
+        isActive: true,
+      },
+    });
+
+    if (!user || !user.isActive) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
+
+    return this.mapUser(user);
+  }
+
   private async generateTokens(userId: string, email: string, role: Role): Promise<AuthTokens> {
     const payload = { sub: userId, email, role };
 

@@ -1,4 +1,15 @@
-import { Controller, Post, Body, UseGuards, HttpCode, HttpStatus, Req, Res, UnauthorizedException } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Get,
+  Body,
+  UseGuards,
+  HttpCode,
+  HttpStatus,
+  Req,
+  Res,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { Request, Response } from 'express';
@@ -15,10 +26,7 @@ export class AuthController {
   @Post('register')
   @Throttle({ default: { limit: 5, ttl: 60000 } })
   @ApiOperation({ summary: 'Register a new user' })
-  async register(
-    @Body() dto: RegisterDto,
-    @Res({ passthrough: true }) response: Response,
-  ) {
+  async register(@Body() dto: RegisterDto, @Res({ passthrough: true }) response: Response) {
     const result = await this.authService.register(dto);
     this.setRefreshCookie(response, result.refreshToken);
     const { refreshToken: _refreshToken, ...safeResult } = result;
@@ -29,10 +37,7 @@ export class AuthController {
   @Throttle({ default: { limit: 5, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Login user' })
-  async login(
-    @Body() dto: LoginDto,
-    @Res({ passthrough: true }) response: Response,
-  ) {
+  async login(@Body() dto: LoginDto, @Res({ passthrough: true }) response: Response) {
     const result = await this.authService.login(dto);
     this.setRefreshCookie(response, result.refreshToken);
     const { refreshToken: _refreshToken, ...safeResult } = result;
@@ -64,13 +69,18 @@ export class AuthController {
   @ApiBearerAuth()
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Logout user' })
-  async logout(
-    @CurrentUser('sub') userId: string,
-    @Res({ passthrough: true }) response: Response,
-  ) {
+  async logout(@CurrentUser('sub') userId: string, @Res({ passthrough: true }) response: Response) {
     const result = await this.authService.logout(userId);
     response.clearCookie('refreshToken', this.cookieOptions());
     return result;
+  }
+
+  @Get('me')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get authenticated user' })
+  me(@CurrentUser('sub') userId: string) {
+    return this.authService.getCurrentUser(userId);
   }
 
   private setRefreshCookie(response: Response, refreshToken: string) {

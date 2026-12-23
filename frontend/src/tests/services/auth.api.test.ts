@@ -25,25 +25,25 @@ describe('authApi', () => {
       role: 'STUDENT' as const,
     };
     mockPost.mockResolvedValueOnce({
-      data: { data: { user: { id: '1' }, accessToken: 'token', refreshToken: 'refresh' } },
+      data: { data: { user: { id: '1' }, accessToken: 'token' } },
     });
 
     const result = await authApi.register(payload);
 
     expect(mockPost).toHaveBeenCalledWith('/auth/register', payload);
-    expect(result).toEqual({ user: { id: '1' }, accessToken: 'token', refreshToken: 'refresh' });
+    expect(result).toEqual({ user: { id: '1' }, accessToken: 'token' });
   });
 
   it('calls /auth/login and returns data', async () => {
     const payload = { email: 'test@example.com', password: 'password' };
     mockPost.mockResolvedValueOnce({
-      data: { data: { user: { id: '2' }, accessToken: 'token2', refreshToken: 'refresh2' } },
+      data: { data: { user: { id: '2' }, accessToken: 'token2' } },
     });
 
     const result = await authApi.login(payload);
 
     expect(mockPost).toHaveBeenCalledWith('/auth/login', payload);
-    expect(result).toEqual({ user: { id: '2' }, accessToken: 'token2', refreshToken: 'refresh2' });
+    expect(result).toEqual({ user: { id: '2' }, accessToken: 'token2' });
   });
 
   it('calls /auth/logout and returns server message', async () => {

@@ -54,7 +54,8 @@ api.interceptors.response.use(
         if (typeof window !== 'undefined') {
           window.localStorage.removeItem('accessToken');
           window.localStorage.removeItem('ek-auth');
-          if (!window.location.pathname.startsWith('/login')) {
+          const isSessionBootstrap = originalRequest.url?.endsWith('/auth/me');
+          if (!isSessionBootstrap && !window.location.pathname.startsWith('/login')) {
             window.location.assign('/login');
           }
         }

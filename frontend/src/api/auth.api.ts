@@ -1,5 +1,5 @@
 import { api } from '@/lib/api-client';
-import type { ApiResponse, AuthResponse } from '@/types';
+import type { ApiResponse, AuthResponse, User } from '@/types';
 
 export interface RegisterData {
   email: string;
@@ -26,6 +26,11 @@ export const authApi = {
 
   logout: async () => {
     const res = await api.post<ApiResponse<{ message: string }>>('/auth/logout');
+    return res.data.data;
+  },
+
+  me: async () => {
+    const res = await api.get<ApiResponse<User>>('/auth/me');
     return res.data.data;
   },
 };

@@ -2,9 +2,11 @@
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ThemeProvider } from 'next-themes';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Provider } from 'react-redux';
 import { store } from '@/store';
+import { authApi } from '@/api/auth.api';
+import { setAuthState, logoutState } from '@/store/features/auth/authSlice';
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
@@ -18,6 +20,19 @@ export function Providers({ children }: { children: React.ReactNode }) {
         },
       }),
   );
+
+  useEffect(() => {
+    void authApi
+      .me()
+      .then((user) => {
+        store.dispatch(setAuthState({ user, isAuthenticated: true }));
+      })
+      .catch(() => {
+        store.dispatch(logoutState());
+        window.localStorage.removeItem('accessToken');
+        window.localStorage.removeItem('ek-auth');
+      });
+  }, []);
 
   return (
     <Provider store={store}>

@@ -10,7 +10,7 @@
     "dev": "concurrently -n backend,frontend -c blue,green \"yarn workspace @ek-academy/backend dev\" \"yarn workspace @ek-academy/frontend dev\"",
     "build": "yarn workspace @ek-academy/backend build && yarn workspace @ek-academy/frontend build",
     "lint": "yarn workspace @ek-academy/backend lint && yarn workspace @ek-academy/frontend lint",
-    "test": "yarn workspace @ek-academy/backend test",
+    "test": "yarn workspace @ek-academy/backend test && yarn workspace @ek-academy/frontend test --run",
     "db:generate": "yarn workspace @ek-academy/backend prisma:generate",
     "db:push": "yarn workspace @ek-academy/backend prisma:push",
     "db:seed": "yarn workspace @ek-academy/backend prisma:seed",

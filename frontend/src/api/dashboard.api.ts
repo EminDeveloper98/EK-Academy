@@ -83,6 +83,34 @@ export const adminApi = {
     });
     return res.data.data;
   },
+
+  updateUser: async (
+    userId: string,
+    data: { isActive?: boolean; role?: 'STUDENT' | 'TEACHER' | 'ADMIN' },
+  ) => {
+    const res = await api.patch<ApiResponse<unknown>>(`/admin/users/${userId}`, data);
+    return res.data.data;
+  },
+
+  deleteUser: async (userId: string) => {
+    const res = await api.delete<ApiResponse<{ message: string }>>(`/admin/users/${userId}`);
+    return res.data.data;
+  },
+
+  approveTeacher: async (teacherId: string) => {
+    const res = await api.patch<ApiResponse<unknown>>(`/admin/teachers/${teacherId}/approve`);
+    return res.data.data;
+  },
+
+  getReviews: async () => {
+    const res = await api.get<ApiResponse<unknown[]>>('/admin/reviews');
+    return res.data.data;
+  },
+
+  toggleReview: async (reviewId: string) => {
+    const res = await api.patch<ApiResponse<unknown>>(`/admin/reviews/${reviewId}/toggle`);
+    return res.data.data;
+  },
 };
 
 export const bookingsApi = {
