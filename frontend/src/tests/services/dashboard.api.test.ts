@@ -46,7 +46,7 @@ describe('dashboardApi', () => {
     const result = await adminApi.getUsers('ivan', 'TEACHER');
 
     expect(mockGet).toHaveBeenCalledWith('/admin/users', {
-      params: { search: 'ivan', role: 'TEACHER' },
+      params: { search: 'ivan', role: 'TEACHER', page: 1, limit: 20 },
     });
     expect(result).toEqual(expected);
   });
