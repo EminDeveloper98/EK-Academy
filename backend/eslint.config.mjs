@@ -1,5 +1,5 @@
-import tseslint from '../../node_modules/@typescript-eslint/eslint-plugin/dist/index.js';
-import tsParser from '../../node_modules/@typescript-eslint/parser/dist/index.js';
+import tseslint from '../node_modules/@typescript-eslint/eslint-plugin/dist/index.js';
+import tsParser from '../node_modules/@typescript-eslint/parser/dist/index.js';
 
 export default [
   {
