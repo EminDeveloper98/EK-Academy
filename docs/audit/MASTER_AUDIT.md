@@ -315,3 +315,30 @@ Status: APPLICATION-LEVEL CONFLICT PROTECTION AND ATOMIC TRANSITIONS FIXED AND U
 - Schedule-based availability validation remains NOT VERIFIED/DEFERRED: schedule stores day/time strings without a timezone, so mapping UTC booking timestamps to teacher-local availability would be unsafe until timezone semantics are defined.
 - Database exclusion constraint is NOT APPLIED: there is no migration history and the local database was unreachable. The advisory lock protects this service's transaction path but cannot constrain out-of-band database writes.
 - Backend typecheck: exit code 0; backend tests: 3 files, 7 tests passed. Nest CLI build remains blocked by local package resolution; see progress log.
+
+## Full remediation status
+
+Status: SUBSTANTIAL IMPLEMENTATION COMPLETE; PRODUCTION-READY DECLARATION BLOCKED by unavailable PostgreSQL and unexecuted external deployment/E2E checks.
+
+### Verified
+
+- Backend unit suite: 9 files, 26 tests passed.
+- Frontend unit suite: 11 files, 38 tests passed.
+- Root test command: passed both workspace suites.
+- Backend and frontend lint: passed.
+- Backend and frontend TypeScript checks: passed.
+- Backend TypeScript build and frontend Next.js production build: passed.
+- Prisma schema: valid; Prisma Client generated.
+- Public role escalation, JWT fallback, refresh cookie handling, booking role guards, atomic confirmation/cancellation, teacher DTOs/schedule transaction, student lesson history, messaging DTO/pagination, review eligibility, and admin safeguards were implemented.
+
+### Blocked or not verified
+
+- PostgreSQL migrations and migration status because the configured server is unreachable.
+- Real concurrent booking integration tests against PostgreSQL.
+- Cross-process refresh-token replay protection and distributed rate-limit storage.
+- Live Cookie/SameSite/Secure/CSRF behavior in a deployed origin configuration.
+- Playwright end-to-end critical journeys.
+- Production secret provisioning and infrastructure health checks.
+- Dependency vulnerability audit and final infrastructure backup/deployment verification.
+
+No destructive database command was executed. The project should not be labeled production-ready until these external checks pass.

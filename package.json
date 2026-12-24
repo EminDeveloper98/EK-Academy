@@ -7,14 +7,14 @@
     "frontend"
   ],
   "scripts": {
-    "dev": "concurrently -n backend,frontend -c blue,green \"yarn workspace @ek-academy/backend dev\" \"yarn workspace @ek-academy/frontend dev\"",
-    "build": "yarn workspace @ek-academy/backend build && yarn workspace @ek-academy/frontend build",
-    "lint": "yarn workspace @ek-academy/backend lint && yarn workspace @ek-academy/frontend lint",
-    "test": "yarn workspace @ek-academy/backend test && yarn workspace @ek-academy/frontend test --run",
-    "db:generate": "yarn workspace @ek-academy/backend prisma:generate",
-    "db:push": "yarn workspace @ek-academy/backend prisma:push",
-    "db:seed": "yarn workspace @ek-academy/backend prisma:seed",
-    "db:setup": "yarn db:generate && yarn db:push && yarn db:seed"
+    "dev": "concurrently -n backend,frontend -c blue,green \"npm run dev --workspace=@ek-academy/backend\" \"npm run dev --workspace=@ek-academy/frontend\"",
+    "build": "npm run build --workspace=@ek-academy/backend && npm run build --workspace=@ek-academy/frontend",
+    "lint": "npm run lint --workspace=@ek-academy/backend && npm run lint --workspace=@ek-academy/frontend",
+    "test": "npm run test --workspace=@ek-academy/backend && npm run test --workspace=@ek-academy/frontend -- --run",
+    "db:generate": "npm run prisma:generate --workspace=@ek-academy/backend",
+    "db:push": "npm run prisma:push --workspace=@ek-academy/backend",
+    "db:seed": "npm run prisma:seed --workspace=@ek-academy/backend",
+    "db:setup": "npm run db:generate && npm run db:push && npm run db:seed"
   },
   "devDependencies": {
     "concurrently": "^9.1.2",

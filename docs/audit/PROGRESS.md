@@ -95,3 +95,29 @@ Status: APPLICATION CHANGES TESTED; DATABASE INTEGRATION BLOCKED.
 - Backend Nest CLI build: FAIL/BLOCKED by local CLI resolution (`@nestjs/cli/commands` cannot resolve under current dependency layout).
 - PostgreSQL integration/concurrent request verification: BLOCKED, configured server at localhost:51218 is unreachable.
 - Schedule-timezone validation remains deferred because the schema has no teacher timezone field or defined timezone policy.
+
+## Final quality verification
+
+Status: APPLICATION QUALITY CHECKS PASS; DATABASE AND DEPLOYMENT VERIFICATION REMAIN BLOCKED.
+
+- Backend tests: 9 files, 26 tests passed.
+- Frontend tests: 11 files, 38 tests passed.
+- Root `npm test`: passed for the backend and frontend suites.
+- Backend lint: passed with a non-mutating ESLint script.
+- Frontend lint: passed.
+- Backend TypeScript: passed.
+- Frontend TypeScript: passed.
+- Root build: passed, including backend TypeScript compilation and Next.js production build.
+- Next.js generated 26 routes.
+- Prisma schema validation and Prisma Client generation: passed.
+- PostgreSQL migration status: blocked by P1001; configured server at localhost:51218 was unreachable.
+- No database destructive command was run.
+- Production deployment, real database migration, E2E browser journey, Redis rate-limit deployment, and cross-process refresh behavior remain NOT VERIFIED.
+
+## Configuration and documentation
+
+- Root scripts now use npm workspaces rather than broken Yarn workspace executable resolution.
+- Backend build now uses TypeScript compilation instead of the broken Nest CLI executable path.
+- Backend and frontend environment examples were added.
+- Root README setup and quality-check instructions were added.
+- Generated `.yarn/install-state.gz` is no longer tracked.
