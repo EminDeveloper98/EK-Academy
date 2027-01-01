@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -32,7 +32,6 @@ const registerSchema = z
 type RegisterFormData = z.infer<typeof registerSchema>;
 
 export default function RegisterForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const role = searchParams.get('role') === 'TEACHER' ? 'TEACHER' : 'STUDENT';
   const dispatch = useAppDispatch();
@@ -62,7 +61,7 @@ export default function RegisterForm() {
           : data.user.role === 'TEACHER'
             ? '/teacher'
             : '/student';
-      router.push(dashboard);
+      window.location.replace(dashboard);
     },
     onError: (error) => {
       setError('root', { message: getErrorMessage(error) });
@@ -116,7 +115,13 @@ export default function RegisterForm() {
           <h1 className="mt-2 font-display text-3xl font-semibold">
             {role === 'TEACHER' ? 'Join as a tutor' : 'Join EK Academy'}
           </h1>
-          <form onSubmit={handleSubmit((data) => mutation.mutate(data))} className="mt-7 space-y-4">
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              void handleSubmit((data) => mutation.mutate(data))(event);
+            }}
+            className="mt-7 space-y-4"
+          >
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <Label htmlFor="firstName">First name</Label>

@@ -8,9 +8,23 @@ on:
 jobs:
   quality:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_DB: ek_academy_test
+          POSTGRES_USER: ek_test
+          POSTGRES_PASSWORD: ek_test_password
+        ports:
+          - 54329:5432
+        options: >-
+          --health-cmd="pg_isready -U ek_test -d ek_academy_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
     env:
-      DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/ek_academy_ci
+      DATABASE_URL: postgresql://ek_test:ek_test_password@127.0.0.1:54329/ek_academy_test
 
     steps:
       - uses: actions/checkout@v4
@@ -24,4 +38,8 @@ jobs:
       - run: npx tsc -p frontend/tsconfig.json --noEmit
       - run: npm run lint
       - run: npm test
+      - run: npm run db:generate
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npx prisma migrate deploy --schema backend/prisma/schema.prisma
+      - run: npx playwright test

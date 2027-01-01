@@ -28,9 +28,12 @@ export function Providers({ children }: { children: React.ReactNode }) {
         store.dispatch(setAuthState({ user, isAuthenticated: true }));
       })
       .catch(() => {
-        store.dispatch(logoutState());
-        window.localStorage.removeItem('accessToken');
-        window.localStorage.removeItem('ek-auth');
+        const accessToken = window.localStorage.getItem('accessToken');
+        const authState = store.getState().auth;
+        if (!accessToken && !authState.isAuthenticated) {
+          store.dispatch(logoutState());
+          window.localStorage.removeItem('ek-auth');
+        }
       });
   }, []);
 

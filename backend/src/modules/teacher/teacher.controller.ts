@@ -53,19 +53,13 @@ export class TeacherController {
 
   @Patch('schedule')
   @ApiOperation({ summary: 'Update teacher schedule' })
-  updateSchedule(
-    @CurrentUser('sub') userId: string,
-    @Body() dto: UpdateTeacherScheduleDto,
-  ) {
+  updateSchedule(@CurrentUser('sub') userId: string, @Body() dto: UpdateTeacherScheduleDto) {
     return this.teacherService.updateSchedule(userId, dto.schedules);
   }
 
   @Patch('profile')
   @ApiOperation({ summary: 'Update teacher profile' })
-  updateProfile(
-    @CurrentUser('sub') userId: string,
-    @Body() dto: UpdateTeacherProfileDto,
-  ) {
+  updateProfile(@CurrentUser('sub') userId: string, @Body() dto: UpdateTeacherProfileDto) {
     return this.teacherService.updateProfile(userId, dto);
   }
 }

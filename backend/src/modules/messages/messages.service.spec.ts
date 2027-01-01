@@ -5,6 +5,7 @@ import { MessagesService } from './messages.service';
 
 describe('MessagesService', () => {
   const transaction = {
+    $executeRaw: vi.fn().mockResolvedValue(1),
     $queryRaw: vi.fn().mockResolvedValue([]),
     conversation: {
       findMany: vi.fn(),

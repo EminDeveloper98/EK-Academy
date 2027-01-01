@@ -320,6 +320,14 @@ Status: APPLICATION-LEVEL CONFLICT PROTECTION AND ATOMIC TRANSITIONS FIXED AND U
 
 Status: IN PROGRESS. Independent implementation and verification remain; database, deployment, and external security claims are not complete.
 
+- Final source unit tests: backend 32/32, frontend 38/38.
+- Backend lint/build: PASS.
+- Frontend lint/build: PASS.
+- Playwright discovery: 3 tests PASS; real browser execution BLOCKED by unavailable test PostgreSQL.
+- Prisma schema: PASS.
+- Migration baseline: CREATED but not applied or integration-tested.
+- Production dependency audit: remaining findings require review; no forced major upgrade was applied.
+
 - Backend unit tests: 32 passed across 9 files.
 - Frontend unit tests: 38 passed across 11 files.
 - Root lint and build: passed.
@@ -343,7 +351,7 @@ Status: IN PROGRESS. Independent implementation and verification remain; databas
 
 - PostgreSQL migration status and migration deployment are still blocked without a live test database.
 - Live refresh rotation, CSRF, cookie domain/path/Secure behavior, and Redis-backed distributed rate limiting remain unverified.
-- Playwright/E2E critical journeys remain unimplemented or unexecuted.
+- Playwright/E2E critical journeys are added as test configuration/specs (3 discovered). Real execution is BLOCKED by Docker/PostgreSQL infrastructure; attempted execution failed on Prisma P1001 because `127.0.0.1:54329` was unreachable.
 - Dependency vulnerabilities remain and forced upgrades are not applied because they are breaking or incompatible with the current React test stack.
 
 ## Full remediation status

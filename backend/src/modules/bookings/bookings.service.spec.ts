@@ -5,7 +5,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { BookingsService } from './bookings.service';
 
 const createTransaction = () => ({
-  $queryRaw: vi.fn().mockResolvedValue([]),
+  $executeRaw: vi.fn().mockResolvedValue(1),
   booking: {
     create: vi.fn(),
     findFirst: vi.fn().mockResolvedValue(null),
@@ -60,7 +60,7 @@ describe('BookingsService', () => {
     ).rejects.toBeInstanceOf(ConflictException);
 
     expect(transaction.booking.create).not.toHaveBeenCalled();
-    expect(transaction.$queryRaw).toHaveBeenCalledOnce();
+    expect(transaction.$executeRaw).toHaveBeenCalledOnce();
   });
 
   it('creates a booking and notification within one locked transaction', async () => {

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -24,7 +24,6 @@ const loginSchema = z.object({
 type LoginFormData = z.infer<typeof loginSchema>;
 
 export default function LoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const dispatch = useAppDispatch();
   const redirect = searchParams.get('redirect') || '/';
@@ -48,7 +47,7 @@ export default function LoginForm() {
           : data.user.role === 'TEACHER'
             ? '/teacher'
             : '/student';
-      router.push(redirect !== '/' ? redirect : dashboard);
+      window.location.replace(redirect !== '/' ? redirect : dashboard);
     },
     onError: (error) => {
       setError('root', { message: getErrorMessage(error) });
@@ -84,7 +83,13 @@ export default function LoginForm() {
           <p className="text-sm font-semibold text-brand-600">Welcome back</p>
           <h1 className="mt-2 font-display text-3xl font-semibold">Log in to your account</h1>
           <p className="mt-2 text-sm text-slate-500">Continue where you left off.</p>
-          <form onSubmit={handleSubmit((data) => mutation.mutate(data))} className="mt-8 space-y-5">
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              void handleSubmit((data) => mutation.mutate(data))(event);
+            }}
+            className="mt-8 space-y-5"
+          >
             <div>
               <Label htmlFor="email">Email</Label>
               <Input

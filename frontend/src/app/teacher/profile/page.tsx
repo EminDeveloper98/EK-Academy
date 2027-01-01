@@ -134,7 +134,12 @@ export default function TeacherProfilePage() {
               </div>
               <div>
                 <Label htmlFor="timezone">IANA timezone</Label>
-                <Input id="timezone" placeholder="Europe/Berlin" className="mt-2" {...form.register('timezone')} />
+                <Input
+                  id="timezone"
+                  placeholder="Europe/Berlin"
+                  className="mt-2"
+                  {...form.register('timezone')}
+                />
                 {form.formState.errors.timezone && (
                   <p className="mt-1 text-sm text-red-600">Enter a valid timezone name.</p>
                 )}

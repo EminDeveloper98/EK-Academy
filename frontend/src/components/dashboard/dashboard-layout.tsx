@@ -71,17 +71,20 @@ export function DashboardLayout({ children, role }: DashboardLayoutProps) {
 
   useEffect(() => {
     if (!isAuthenticated) {
-      router.push('/login');
+      window.location.replace('/login');
       return;
     }
     if (user && user.role !== role) {
       const redirect =
         user.role === 'ADMIN' ? '/admin' : user.role === 'TEACHER' ? '/teacher' : '/student';
-      router.push(redirect);
+      window.location.replace(redirect);
     }
   }, [isAuthenticated, user, role, router]);
 
   if (!isAuthenticated || !user) {
+    if (typeof window !== 'undefined') {
+      window.location.replace('/login');
+    }
     return (
       <div className="flex min-h-screen items-center justify-center">
         <div className="h-7 w-7 animate-spin rounded-full border-2 border-brand-600 border-t-transparent" />

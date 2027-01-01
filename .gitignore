@@ -1,4 +1,6 @@
 node_modules
+.test-postgres-data/
+test-results/
 yarn.lock
 .yarn/install-state.gz
 .yarn/*.gz

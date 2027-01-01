@@ -48,7 +48,9 @@ export const teacherApi = {
   },
 
   updateLessonStatus: async (lessonId: string, status: 'COMPLETED' | 'CANCELLED' | 'NO_SHOW') => {
-    const res = await api.patch<ApiResponse<unknown>>(`/teacher/lessons/${lessonId}/status`, { status });
+    const res = await api.patch<ApiResponse<unknown>>(`/teacher/lessons/${lessonId}/status`, {
+      status,
+    });
     return res.data.data;
   },
 

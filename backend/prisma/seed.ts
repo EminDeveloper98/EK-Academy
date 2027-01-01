@@ -336,17 +336,19 @@ async function main() {
       where: { teacherId: sarah.id, studentId: student.id, title: 'English Conversation' },
     });
 
-    const lesson = existingLesson ?? await prisma.lesson.create({
-      data: {
-        teacherId: sarah.id,
-        studentId: student.id,
-        startTime: lessonStart,
-        endTime: lessonEnd,
-        status: 'SCHEDULED',
-        price: sarah.hourlyRate,
-        title: 'English Conversation',
-      },
-    });
+    const lesson =
+      existingLesson ??
+      (await prisma.lesson.create({
+        data: {
+          teacherId: sarah.id,
+          studentId: student.id,
+          startTime: lessonStart,
+          endTime: lessonEnd,
+          status: 'SCHEDULED',
+          price: sarah.hourlyRate,
+          title: 'English Conversation',
+        },
+      }));
 
     await prisma.review.upsert({
       where: { lessonId: lesson.id },

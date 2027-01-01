@@ -106,28 +106,28 @@ Status: APPLICATION CHANGES TESTED; DATABASE INTEGRATION BLOCKED.
 - Health endpoint: `/api/v1/health` added.
 - CI workflow: `.github/workflows/ci.yml` added.
 - Prisma migration: BLOCKED by unavailable PostgreSQL.
-- Dependency audit: 25 vulnerabilities observed after partial recovery; forced major upgrades were not applied.
-- Backend unit suite: 9 files, 32 tests passed in the latest observed run.
+- Dependency audit: remaining critical/high findings require breaking dependency decisions; forced major upgrades were not applied.
+- Backend unit suite: 9 files, 32 tests passed after restoring source-only Vitest discovery and removing compiled dist specs.
 - Frontend unit suite: 11 files, 38 tests passed in the latest observed run.
 - Prisma schema validation: PASS with a CI-style DATABASE_URL.
 - Root lint: PASS.
 - Root build: PASS, with 26 frontend routes generated.
 - Package-lock dry run: PASS.
-- Migration file staged but NOT APPLIED; PostgreSQL remains unavailable.
+- Migration baseline and timezone/lifecycle migration files are staged but NOT APPLIED; Docker Desktop cannot start and the configured local PostgreSQL credentials are unusable.
 - Teacher timezone profile and booking REJECTED / lesson NO_SHOW states: IMPLEMENTED in schema and application code; database migration remains unexecuted.
 - Teacher lesson lifecycle endpoints: IMPLEMENTED with ownership, terminal-state, and end-time checks.
 - Refresh replay protection: family-version unit coverage added; cross-process integration remains blocked.
-- Playwright/E2E: NOT PRESENT and not executed.
+- Playwright/E2E: 3 tests discovered and Playwright/Chromium configured. Real execution is BLOCKED because Docker Desktop cannot start and `127.0.0.1:54329` is unreachable; the attempted run timed out with Prisma P1001.
 - Database-backed integration/concurrency tests: BLOCKED.
-- Dependency vulnerabilities: unresolved and not force-upgraded because forced changes introduce breaking major upgrades.
+- Dependency vulnerabilities: safe non-forced production fixes applied; remaining critical/high findings require breaking dependency decisions and are NOT VERIFIED as production-safe.
 
 ## Final quality verification
 
 Status: APPLICATION QUALITY CHECKS PASS; DATABASE AND DEPLOYMENT VERIFICATION REMAIN BLOCKED.
 
-- Backend tests: 9 files, 26 tests passed.
+- Backend tests: 9 files, 32 tests passed after compiled dist specs were excluded.
 - Frontend tests: 11 files, 38 tests passed.
-- Root `npm test`: passed for the backend and frontend suites.
+- Root `npm test`: last source-only run passed backend 32/32 and frontend 38/38.
 - Backend lint: passed with a non-mutating ESLint script.
 - Frontend lint: passed.
 - Backend TypeScript: passed.

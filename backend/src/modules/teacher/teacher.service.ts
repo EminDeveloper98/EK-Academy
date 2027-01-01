@@ -106,14 +106,20 @@ export class TeacherDashboardService {
     return this.prisma.lesson.findMany({
       where: { teacherId: teacher.id },
       include: {
-        student: { include: { user: { select: { firstName: true, lastName: true, avatar: true } } } },
+        student: {
+          include: { user: { select: { firstName: true, lastName: true, avatar: true } } },
+        },
       },
       orderBy: { startTime: 'desc' },
     });
   }
 
   async updateLessonStatus(userId: string, lessonId: string, status: LessonStatus) {
-    if (!([LessonStatus.COMPLETED, LessonStatus.CANCELLED, LessonStatus.NO_SHOW] as LessonStatus[]).includes(status)) {
+    if (
+      !(
+        [LessonStatus.COMPLETED, LessonStatus.CANCELLED, LessonStatus.NO_SHOW] as LessonStatus[]
+      ).includes(status)
+    ) {
       throw new BadRequestException('Unsupported lesson status transition');
     }
 
@@ -135,8 +141,13 @@ export class TeacherDashboardService {
       throw new ConflictException('Only scheduled lessons can change status');
     }
 
-    if ((status === LessonStatus.COMPLETED || status === LessonStatus.NO_SHOW) && lesson.endTime > new Date()) {
-      throw new BadRequestException('Lesson cannot be completed or marked no-show before its end time');
+    if (
+      (status === LessonStatus.COMPLETED || status === LessonStatus.NO_SHOW) &&
+      lesson.endTime > new Date()
+    ) {
+      throw new BadRequestException(
+        'Lesson cannot be completed or marked no-show before its end time',
+      );
     }
 
     return this.prisma.lesson.update({

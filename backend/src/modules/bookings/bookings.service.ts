@@ -200,7 +200,7 @@ export class BookingsService {
   }
 
   private async lockTeacherSchedule(transaction: Prisma.TransactionClient, teacherId: string) {
-    await transaction.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${teacherId}))`;
+    await transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${teacherId}))`;
   }
 
   private async assertNoConflict(
