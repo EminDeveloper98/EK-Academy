@@ -1,5 +1,5 @@
 import { ConflictException } from '@nestjs/common';
-import { BookingStatus, LessonStatus } from '@prisma/client';
+import { BookingStatus, LessonStatus, Role } from '@prisma/client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PrismaService } from '../../prisma/prisma.service';
 import { BookingsService } from './bookings.service';
@@ -11,6 +11,9 @@ const createTransaction = () => ({
     findFirst: vi.fn().mockResolvedValue(null),
     findUnique: vi.fn(),
     update: vi.fn(),
+  },
+  schedule: {
+    findMany: vi.fn().mockResolvedValue([{ id: 'schedule-1' }]),
   },
   lesson: {
     create: vi.fn(),
@@ -38,6 +41,7 @@ describe('BookingsService', () => {
     vi.clearAllMocks();
     transaction.booking.findFirst.mockResolvedValue(null);
     transaction.lesson.findFirst.mockResolvedValue(null);
+    transaction.schedule.findMany.mockResolvedValue([{ id: 'schedule-1' }]);
     transaction.notification.create.mockResolvedValue({ id: 'notification-1' });
     prisma.$transaction.mockImplementation(async (callback) => callback(transaction));
   });
@@ -48,6 +52,7 @@ describe('BookingsService', () => {
       id: 'teacher-1',
       userId: 'teacher-user-1',
       isApproved: true,
+      timezone: 'UTC',
     });
     transaction.booking.findFirst.mockResolvedValue({ id: 'existing-booking' });
 
@@ -60,7 +65,52 @@ describe('BookingsService', () => {
     ).rejects.toBeInstanceOf(ConflictException);
 
     expect(transaction.booking.create).not.toHaveBeenCalled();
-    expect(transaction.$executeRaw).toHaveBeenCalledOnce();
+    expect(transaction.$executeRaw).toHaveBeenCalledTimes(2);
+  });
+
+  it('rejects a booking outside the teacher schedule', async () => {
+    prisma.student.findUnique.mockResolvedValue({ id: 'student-1' });
+    prisma.teacher.findUnique.mockResolvedValue({
+      id: 'teacher-1',
+      userId: 'teacher-user-1',
+      isApproved: true,
+      timezone: 'UTC',
+    });
+    transaction.schedule.findMany.mockResolvedValue([]);
+
+    await expect(
+      service.create('student-user-1', {
+        teacherId: 'teacher-1',
+        startTime: '2099-01-01T10:00:00.000Z',
+        endTime: '2099-01-01T11:00:00.000Z',
+      }),
+    ).rejects.toBeInstanceOf(ConflictException);
+
+    expect(transaction.booking.create).not.toHaveBeenCalled();
+  });
+
+  it('rejects a booking that overlaps another lesson for the student', async () => {
+    prisma.student.findUnique.mockResolvedValue({ id: 'student-1' });
+    prisma.teacher.findUnique.mockResolvedValue({
+      id: 'teacher-1',
+      userId: 'teacher-user-1',
+      isApproved: true,
+      timezone: 'UTC',
+    });
+    transaction.booking.findFirst.mockResolvedValue(null);
+    transaction.lesson.findFirst
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({ id: 'lesson-1' });
+
+    await expect(
+      service.create('student-user-1', {
+        teacherId: 'teacher-1',
+        startTime: '2099-01-01T10:00:00.000Z',
+        endTime: '2099-01-01T11:00:00.000Z',
+      }),
+    ).rejects.toBeInstanceOf(ConflictException);
+
+    expect(transaction.booking.create).not.toHaveBeenCalled();
   });
 
   it('creates a booking and notification within one locked transaction', async () => {
@@ -69,6 +119,7 @@ describe('BookingsService', () => {
       id: 'teacher-1',
       userId: 'teacher-user-1',
       isApproved: true,
+      timezone: 'UTC',
     });
     transaction.booking.create.mockResolvedValue({ id: 'booking-1' });
 
@@ -87,6 +138,7 @@ describe('BookingsService', () => {
     prisma.teacher.findUnique.mockResolvedValue({
       id: 'teacher-1',
       hourlyRate: 35,
+      timezone: 'UTC',
     });
     transaction.booking.findUnique.mockResolvedValue({
       id: 'booking-1',
@@ -115,8 +167,36 @@ describe('BookingsService', () => {
     expect(transaction.booking.update).toHaveBeenCalledOnce();
   });
 
+  it('allows the owning student to cancel a booking and linked lesson', async () => {
+    prisma.student.findUnique.mockResolvedValue({ id: 'student-1' });
+    transaction.booking.findUnique.mockResolvedValue({
+      id: 'booking-1',
+      teacherId: 'teacher-1',
+      studentId: 'student-1',
+      status: BookingStatus.CONFIRMED,
+      lessonId: 'lesson-1',
+      lesson: { id: 'lesson-1', status: LessonStatus.SCHEDULED },
+    });
+    transaction.booking.update.mockResolvedValue({
+      id: 'booking-1',
+      status: BookingStatus.CANCELLED,
+    });
+
+    await service.cancel('booking-1', 'student-user-1', Role.STUDENT);
+
+    expect(transaction.lesson.updateMany).toHaveBeenCalledWith({
+      where: { id: 'lesson-1', status: LessonStatus.SCHEDULED },
+      data: { status: LessonStatus.CANCELLED },
+    });
+    expect(transaction.booking.update).toHaveBeenCalledOnce();
+  });
+
   it('cancels the booking and its linked scheduled lesson together', async () => {
-    prisma.teacher.findUnique.mockResolvedValue({ id: 'teacher-1', hourlyRate: 35 });
+    prisma.teacher.findUnique.mockResolvedValue({
+      id: 'teacher-1',
+      hourlyRate: 35,
+      timezone: 'UTC',
+    });
     transaction.booking.findUnique.mockResolvedValue({
       id: 'booking-1',
       teacherId: 'teacher-1',

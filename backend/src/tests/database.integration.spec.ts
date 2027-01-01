@@ -71,6 +71,16 @@ describe.runIf(runDatabaseTests)('PostgreSQL integration', () => {
     }
     teacherId = teacherUser.teacher.id;
     studentId = studentUser.student.id;
+
+    await prisma.schedule.createMany({
+      data: [1, 2, 3, 4, 5].map((dayOfWeek) => ({
+        teacherId,
+        dayOfWeek,
+        startTime: '09:00',
+        endTime: '18:00',
+        isActive: true,
+      })),
+    });
   }, 30_000);
 
   afterAll(async () => {

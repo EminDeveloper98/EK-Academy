@@ -42,9 +42,13 @@ export class BookingsController {
   }
 
   @Patch(':id/cancel')
-  @Roles(Role.TEACHER)
-  @ApiOperation({ summary: 'Cancel booking (teacher)' })
-  cancel(@Param('id') id: string, @CurrentUser('sub') userId: string) {
-    return this.bookingsService.updateStatus(id, userId, 'CANCELLED');
+  @Roles(Role.STUDENT, Role.TEACHER)
+  @ApiOperation({ summary: 'Cancel booking' })
+  cancel(
+    @Param('id') id: string,
+    @CurrentUser('sub') userId: string,
+    @CurrentUser('role') role: Role,
+  ) {
+    return this.bookingsService.cancel(id, userId, role);
   }
 }

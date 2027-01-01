@@ -13,8 +13,6 @@
     "test": "npm run test --workspace=@ek-academy/backend && npm run test --workspace=@ek-academy/frontend -- --run",
     "test:e2e": "playwright test",
     "test:e2e:install": "playwright install --with-deps chromium",
-    "test:e2e": "playwright test",
-    "test:e2e:install": "playwright install --with-deps chromium",
     "db:generate": "npm run prisma:generate --workspace=@ek-academy/backend",
     "db:push": "npm run prisma:push --workspace=@ek-academy/backend",
     "db:seed": "npm run prisma:seed --workspace=@ek-academy/backend",
