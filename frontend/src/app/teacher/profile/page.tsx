@@ -18,6 +18,7 @@ const profileSchema = z.object({
   bio: z.string().max(5000),
   videoUrl: z.union([z.literal(''), z.string().url()]),
   hourlyRate: z.coerce.number().min(0).max(10000),
+  timezone: z.string().min(1).max(100),
 });
 
 type ProfileFormData = z.infer<typeof profileSchema>;
@@ -30,7 +31,7 @@ export default function TeacherProfilePage() {
   });
   const form = useForm<ProfileFormData>({
     resolver: zodResolver(profileSchema),
-    defaultValues: { headline: '', bio: '', videoUrl: '', hourlyRate: 0 },
+    defaultValues: { headline: '', bio: '', videoUrl: '', hourlyRate: 0, timezone: 'UTC' },
   });
 
   useEffect(() => {
@@ -40,6 +41,7 @@ export default function TeacherProfilePage() {
       bio: profileQuery.data.bio ?? '',
       videoUrl: profileQuery.data.videoUrl ?? '',
       hourlyRate: profileQuery.data.hourlyRate,
+      timezone: profileQuery.data.timezone ?? 'UTC',
     });
   }, [profileQuery.data, form]);
 
@@ -128,6 +130,13 @@ export default function TeacherProfilePage() {
                   <p className="mt-1 text-sm text-red-600">
                     Rate must be between 0 and 10000 with at most two decimals.
                   </p>
+                )}
+              </div>
+              <div>
+                <Label htmlFor="timezone">IANA timezone</Label>
+                <Input id="timezone" placeholder="Europe/Berlin" className="mt-2" {...form.register('timezone')} />
+                {form.formState.errors.timezone && (
+                  <p className="mt-1 text-sm text-red-600">Enter a valid timezone name.</p>
                 )}
               </div>
               {mutation.isError && (

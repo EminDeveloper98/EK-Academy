@@ -316,14 +316,44 @@ Status: APPLICATION-LEVEL CONFLICT PROTECTION AND ATOMIC TRANSITIONS FIXED AND U
 - Database exclusion constraint is NOT APPLIED: there is no migration history and the local database was unreachable. The advisory lock protects this service's transaction path but cannot constrain out-of-band database writes.
 - Backend typecheck: exit code 0; backend tests: 3 files, 7 tests passed. Nest CLI build remains blocked by local package resolution; see progress log.
 
+## Pasted master prompt remediation status
+
+Status: IN PROGRESS. Independent implementation and verification remain; database, deployment, and external security claims are not complete.
+
+- Backend unit tests: 32 passed across 9 files.
+- Frontend unit tests: 38 passed across 11 files.
+- Root lint and build: passed.
+- Prisma schema validation: passed with DATABASE_URL set.
+- Migration SQL: staged additively but not applied or tested against PostgreSQL.
+
+### Confirmed fixes completed in this continuation
+
+- Frontend Vitest toolchain aligned to Vitest 3.2.6 and jsdom 22.1.0; frontend suite has passed 38/38 in the recovered environment.
+- Next.js patched to 15.5.31 and ESLint Next config aligned to 15.5.31.
+- Demo seed credentials are environment-gated and production seeding is disabled.
+- Demo schedule, education, lesson, review, favorite, and notification seed operations were made replaceable or idempotent where a uniqueness key exists.
+- The accidental `frontend/src/app/student/lessons/page.tsx.tmp` file was removed.
+- npm is the authoritative package manager; `yarn.lock` was removed and added to `.gitignore`.
+- Next.js output tracing root is explicitly set to the frontend workspace root.
+- Public remote image pattern is restricted to DiceBear rather than any HTTPS host.
+- A `/api/v1/health` endpoint and backend health unit test were added.
+- A GitHub Actions CI workflow was added for install, Prisma validation, type checks, lint, tests, and builds.
+
+### External blockers
+
+- PostgreSQL migration status and migration deployment are still blocked without a live test database.
+- Live refresh rotation, CSRF, cookie domain/path/Secure behavior, and Redis-backed distributed rate limiting remain unverified.
+- Playwright/E2E critical journeys remain unimplemented or unexecuted.
+- Dependency vulnerabilities remain and forced upgrades are not applied because they are breaking or incompatible with the current React test stack.
+
 ## Full remediation status
 
 Status: SUBSTANTIAL IMPLEMENTATION COMPLETE; PRODUCTION-READY DECLARATION BLOCKED by unavailable PostgreSQL and unexecuted external deployment/E2E checks.
 
 ### Verified
 
-- Backend unit suite: 9 files, 26 tests passed.
-- Frontend unit suite: 11 files, 38 tests passed.
+- Backend unit suite: 9 files, 32 tests passed in the latest observed run.
+- Frontend unit suite: 11 files, 38 tests passed in the latest observed run.
 - Root test command: passed both workspace suites.
 - Backend and frontend lint: passed.
 - Backend and frontend TypeScript checks: passed.

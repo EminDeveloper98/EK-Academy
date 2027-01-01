@@ -96,6 +96,31 @@ Status: APPLICATION CHANGES TESTED; DATABASE INTEGRATION BLOCKED.
 - PostgreSQL integration/concurrent request verification: BLOCKED, configured server at localhost:51218 is unreachable.
 - Schedule-timezone validation remains deferred because the schema has no teacher timezone field or defined timezone policy.
 
+## Master prompt continuation
+
+- Vitest 3.2.6 and jsdom 22.1.0 frontend test stack: RECOVERED AND PASSING (11 files, 38 tests in the latest observed run).
+- Next.js upgraded to 15.5.31: BUILD PASSED in the latest observed run.
+- Seed fixed-password/admin provisioning: FIXED for development-only environment credentials; production seed execution disabled.
+- Temporary `page.tsx.tmp`: REMOVED.
+- Package manager: npm selected; Yarn lock removed and ignored.
+- Health endpoint: `/api/v1/health` added.
+- CI workflow: `.github/workflows/ci.yml` added.
+- Prisma migration: BLOCKED by unavailable PostgreSQL.
+- Dependency audit: 25 vulnerabilities observed after partial recovery; forced major upgrades were not applied.
+- Backend unit suite: 9 files, 32 tests passed in the latest observed run.
+- Frontend unit suite: 11 files, 38 tests passed in the latest observed run.
+- Prisma schema validation: PASS with a CI-style DATABASE_URL.
+- Root lint: PASS.
+- Root build: PASS, with 26 frontend routes generated.
+- Package-lock dry run: PASS.
+- Migration file staged but NOT APPLIED; PostgreSQL remains unavailable.
+- Teacher timezone profile and booking REJECTED / lesson NO_SHOW states: IMPLEMENTED in schema and application code; database migration remains unexecuted.
+- Teacher lesson lifecycle endpoints: IMPLEMENTED with ownership, terminal-state, and end-time checks.
+- Refresh replay protection: family-version unit coverage added; cross-process integration remains blocked.
+- Playwright/E2E: NOT PRESENT and not executed.
+- Database-backed integration/concurrency tests: BLOCKED.
+- Dependency vulnerabilities: unresolved and not force-upgraded because forced changes introduce breaking major upgrades.
+
 ## Final quality verification
 
 Status: APPLICATION QUALITY CHECKS PASS; DATABASE AND DEPLOYMENT VERIFICATION REMAIN BLOCKED.

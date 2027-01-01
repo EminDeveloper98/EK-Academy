@@ -112,7 +112,11 @@ export class BookingsService {
     return [];
   }
 
-  async updateStatus(bookingId: string, userId: string, status: 'CONFIRMED' | 'CANCELLED') {
+  async updateStatus(
+    bookingId: string,
+    userId: string,
+    status: 'CONFIRMED' | 'CANCELLED' | 'REJECTED',
+  ) {
     const teacher = await this.prisma.teacher.findUnique({ where: { userId } });
     if (!teacher) {
       throw new ForbiddenException('Only teachers can update booking status');
@@ -160,6 +164,16 @@ export class BookingsService {
           where: { id: bookingId, status: BookingStatus.PENDING },
           data: { status: BookingStatus.CONFIRMED, lessonId: lesson.id },
           include: { lesson: true },
+        });
+      }
+
+      if (status === 'REJECTED') {
+        if (booking.status !== BookingStatus.PENDING) {
+          throw new ConflictException('Only pending bookings can be rejected');
+        }
+        return transaction.booking.update({
+          where: { id: bookingId, status: BookingStatus.PENDING },
+          data: { status: BookingStatus.REJECTED },
         });
       }
 

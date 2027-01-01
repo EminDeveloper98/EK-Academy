@@ -95,6 +95,8 @@ export class MessagesService {
     }
 
     return this.prisma.$transaction(async (transaction) => {
+      const pairKey = [senderId, recipientId].sort().join(':');
+      await transaction.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${pairKey}))`;
       const existing = await this.findConversationInTransaction(transaction, senderId, recipientId);
 
       const conversation =

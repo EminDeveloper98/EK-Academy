@@ -193,6 +193,7 @@ export interface TeacherProfile {
   bio: string | null;
   videoUrl: string | null;
   hourlyRate: number;
+  timezone: string;
   rating: number;
   reviewCount: number;
   isApproved: boolean;

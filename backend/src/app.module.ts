@@ -16,6 +16,7 @@ import { TeacherModule } from './modules/teacher/teacher.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { MessagesModule } from './modules/messages/messages.module';
 import { FavoritesModule } from './modules/favorites/favorites.module';
+import { AppController } from './app.controller';
 
 @Module({
   imports: [
@@ -41,6 +42,7 @@ import { FavoritesModule } from './modules/favorites/favorites.module';
     MessagesModule,
     FavoritesModule,
   ],
+  controllers: [AppController],
   providers: [
     {
       provide: APP_GUARD,

@@ -34,6 +34,13 @@ export class BookingsController {
     return this.bookingsService.updateStatus(id, userId, 'CONFIRMED');
   }
 
+  @Patch(':id/reject')
+  @Roles(Role.TEACHER)
+  @ApiOperation({ summary: 'Reject booking (teacher)' })
+  reject(@Param('id') id: string, @CurrentUser('sub') userId: string) {
+    return this.bookingsService.updateStatus(id, userId, 'REJECTED');
+  }
+
   @Patch(':id/cancel')
   @Roles(Role.TEACHER)
   @ApiOperation({ summary: 'Cancel booking (teacher)' })

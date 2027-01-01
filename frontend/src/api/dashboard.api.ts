@@ -36,8 +36,19 @@ export const teacherApi = {
     bio?: string;
     videoUrl?: string | null;
     hourlyRate?: number;
+    timezone?: string;
   }) => {
     const res = await api.patch<ApiResponse<TeacherProfile>>('/teacher/profile', data);
+    return res.data.data;
+  },
+
+  getLessons: async () => {
+    const res = await api.get<ApiResponse<unknown[]>>('/teacher/lessons');
+    return res.data.data;
+  },
+
+  updateLessonStatus: async (lessonId: string, status: 'COMPLETED' | 'CANCELLED' | 'NO_SHOW') => {
+    const res = await api.patch<ApiResponse<unknown>>(`/teacher/lessons/${lessonId}/status`, { status });
     return res.data.data;
   },
 
@@ -131,6 +142,11 @@ export const bookingsApi = {
 
   confirm: async (bookingId: string) => {
     const res = await api.patch<ApiResponse<unknown>>(`/bookings/${bookingId}/confirm`);
+    return res.data.data;
+  },
+
+  reject: async (bookingId: string) => {
+    const res = await api.patch<ApiResponse<unknown>>(`/bookings/${bookingId}/reject`);
     return res.data.data;
   },
 

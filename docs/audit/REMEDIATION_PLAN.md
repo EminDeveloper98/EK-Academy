@@ -71,6 +71,8 @@
 - Phase 2 security/auth: core changes implemented; integration and production deployment checks remain unverified.
 - Phase 3 database/Prisma: additive model indexes and Prisma Client validation complete. Migration generation/application is blocked because the configured local PostgreSQL server is unavailable and there is no migration history to baseline safely.
 - Phase 4 booking lifecycle: application-level advisory locking, conflict checks, atomic confirmation/cancellation, role guards, and unit tests implemented. PostgreSQL integration/concurrency tests remain blocked.
+- Package cleanup: npm is authoritative, the Yarn lockfile is removed, and Next 15.5.31 with Vitest 3.2.6 is installed.
+- Remaining database/timezone/migration work requires a live PostgreSQL test database.
 - Continue code-only work while leaving database mutation blocked. Do not run `db push`, migration deployment, reset, or destructive schema commands until the database is available and its existing schema/data can be inventoried.
 
 ## Explicitly deferred decisions

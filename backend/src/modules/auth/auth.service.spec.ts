@@ -24,7 +24,12 @@ describe('AuthService security', () => {
     signAsync: vi.fn(async (_payload: unknown, options: { secret?: string }) =>
       options.secret === 'refresh-secret' ? 'refresh-token' : 'access-token',
     ),
-    verify: vi.fn(() => ({ sub: 'user-1', email: 'user@example.com', role: Role.STUDENT })),
+    verify: vi.fn(() => ({
+      sub: 'user-1',
+      email: 'user@example.com',
+      role: Role.STUDENT,
+      refreshTokenVersion: 1,
+    })),
   };
 
   const config = {
@@ -47,6 +52,7 @@ describe('AuthService security', () => {
       lastName: 'Student',
       role: Role.STUDENT,
       avatar: null,
+      refreshTokenVersion: 0,
     });
 
     const service = new AuthService(
@@ -69,6 +75,49 @@ describe('AuthService security', () => {
           student: { create: {} },
         }),
       }),
+    );
+  });
+
+  it('rotates a refresh token with the matching family version', async () => {
+    prisma.user.findUnique.mockResolvedValue({
+      id: 'user-1',
+      email: 'user@example.com',
+      role: Role.STUDENT,
+      isActive: true,
+      refreshToken: 'hashed:refresh-token',
+      refreshTokenVersion: 1,
+    });
+
+    const service = new AuthService(
+      prisma as unknown as PrismaService,
+      jwt as unknown as JwtService,
+      config as unknown as ConfigService,
+    );
+
+    const result = await service.refreshTokens('refresh-token');
+
+    expect(result.accessToken).toBe('access-token');
+    expect(result.refreshToken).toBe('refresh-token');
+  });
+
+  it('rejects replay of an outdated refresh token family version', async () => {
+    prisma.user.findUnique.mockResolvedValue({
+      id: 'user-1',
+      email: 'user@example.com',
+      role: Role.STUDENT,
+      isActive: true,
+      refreshToken: 'hashed:refresh-token',
+      refreshTokenVersion: 2,
+    });
+
+    const service = new AuthService(
+      prisma as unknown as PrismaService,
+      jwt as unknown as JwtService,
+      config as unknown as ConfigService,
+    );
+
+    await expect(service.refreshTokens('refresh-token')).rejects.toBeInstanceOf(
+      UnauthorizedException,
     );
   });
 

@@ -26,4 +26,10 @@ export class UpdateTeacherProfileDto {
   @Min(0)
   @Max(10000)
   hourlyRate?: number;
+
+  @ApiPropertyOptional({ example: 'Europe/Berlin' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  timezone?: string;
 }

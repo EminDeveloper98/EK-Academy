@@ -4,7 +4,17 @@ import * as bcrypt from 'bcrypt';
 const prisma = new PrismaClient();
 
 async function main() {
-  const password = await bcrypt.hash('Password123!', 12);
+  const nodeEnvironment = process.env.NODE_ENV ?? 'development';
+  if (nodeEnvironment === 'production') {
+    throw new Error('The demo seed is disabled in production');
+  }
+
+  const demoPassword = process.env.SEED_DEMO_PASSWORD;
+  if (!demoPassword || demoPassword.length < 12) {
+    throw new Error('SEED_DEMO_PASSWORD must be set and contain at least 12 characters');
+  }
+
+  const password = await bcrypt.hash(demoPassword, 12);
 
   const languages = await Promise.all([
     prisma.language.upsert({
@@ -94,11 +104,16 @@ async function main() {
     create: { name: 'New York', countryId: country.id },
   });
 
+  const adminEmail = process.env.SEED_ADMIN_EMAIL;
+  if (!adminEmail) {
+    throw new Error('SEED_ADMIN_EMAIL must be set for development seeding');
+  }
+
   const admin = await prisma.user.upsert({
-    where: { email: 'admin@ekacademy.com' },
+    where: { email: adminEmail },
     update: {},
     create: {
-      email: 'admin@ekacademy.com',
+      email: adminEmail,
       password,
       firstName: 'Admin',
       lastName: 'EK Academy',
@@ -107,11 +122,16 @@ async function main() {
     },
   });
 
+  const studentEmail = process.env.SEED_STUDENT_EMAIL;
+  if (!studentEmail) {
+    throw new Error('SEED_STUDENT_EMAIL must be set for development seeding');
+  }
+
   const studentUser = await prisma.user.upsert({
-    where: { email: 'student@ekacademy.com' },
+    where: { email: studentEmail },
     update: {},
     create: {
-      email: 'student@ekacademy.com',
+      email: studentEmail,
       password,
       firstName: 'Anna',
       lastName: 'Petrova',
@@ -276,17 +296,17 @@ async function main() {
       }
     }
 
-    for (let day = 1; day <= 5; day++) {
-      await prisma.schedule.create({
-        data: {
-          teacherId: teacher.id,
-          dayOfWeek: day,
-          startTime: '09:00',
-          endTime: '18:00',
-        },
-      });
-    }
+    await prisma.schedule.deleteMany({ where: { teacherId: teacher.id } });
+    await prisma.schedule.createMany({
+      data: [1, 2, 3, 4, 5].map((dayOfWeek) => ({
+        teacherId: teacher.id,
+        dayOfWeek,
+        startTime: '09:00',
+        endTime: '18:00',
+      })),
+    });
 
+    await prisma.education.deleteMany({ where: { teacherId: teacher.id } });
     await prisma.education.create({
       data: {
         teacherId: teacher.id,
@@ -312,7 +332,11 @@ async function main() {
     const lessonEnd = new Date(lessonStart);
     lessonEnd.setHours(11, 0, 0, 0);
 
-    const lesson = await prisma.lesson.create({
+    const existingLesson = await prisma.lesson.findFirst({
+      where: { teacherId: sarah.id, studentId: student.id, title: 'English Conversation' },
+    });
+
+    const lesson = existingLesson ?? await prisma.lesson.create({
       data: {
         teacherId: sarah.id,
         studentId: student.id,
@@ -324,19 +348,28 @@ async function main() {
       },
     });
 
-    await prisma.review.create({
-      data: {
+    await prisma.review.upsert({
+      where: { lessonId: lesson.id },
+      update: {},
+      create: {
         teacherId: sarah.id,
         studentId: student.id,
+        lessonId: lesson.id,
         rating: 5,
-        comment: 'Sarah is an amazing teacher! My English improved significantly in just a few weeks.',
+        comment:
+          'Sarah is an amazing teacher! My English improved significantly in just a few weeks.',
       },
     });
 
-    await prisma.favorite.create({
-      data: { teacherId: sarah.id, studentId: student.id },
+    await prisma.favorite.upsert({
+      where: { teacherId_studentId: { teacherId: sarah.id, studentId: student.id } },
+      update: {},
+      create: { teacherId: sarah.id, studentId: student.id },
     });
 
+    await prisma.notification.deleteMany({
+      where: { userId: studentUser.id, title: 'Upcoming lesson', link: '/student/lessons' },
+    });
     await prisma.notification.create({
       data: {
         userId: studentUser.id,
@@ -349,8 +382,7 @@ async function main() {
   }
 
   console.log('Seed completed successfully');
-  console.log('Admin: admin@ekacademy.com / Password123!');
-  console.log('Student: student@ekacademy.com / Password123!');
+  console.log(`Demo admin: ${adminEmail}`);
 }
 
 main()

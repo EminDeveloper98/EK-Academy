@@ -19,7 +19,11 @@ vi.mock('next/link', () => ({
 
 vi.mock('next/image', () => ({
   __esModule: true,
-  default: (props: ImgHTMLAttributes<HTMLImageElement>) => React.createElement('img', props),
+  default: (props: ImgHTMLAttributes<HTMLImageElement> & { priority?: boolean }) => {
+    const imageProps = { ...props };
+    delete (imageProps as { priority?: boolean }).priority;
+    return React.createElement('img', imageProps);
+  },
 }));
 
 vi.mock('next/navigation', () => ({

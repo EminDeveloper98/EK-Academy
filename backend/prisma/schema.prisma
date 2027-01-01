@@ -17,12 +17,14 @@ enum LessonStatus {
   SCHEDULED
   COMPLETED
   CANCELLED
+  NO_SHOW
 }
 
 enum BookingStatus {
   PENDING
   CONFIRMED
   CANCELLED
+  REJECTED
 }
 
 enum NotificationType {
@@ -67,6 +69,7 @@ model Teacher {
   bio             String?
   videoUrl        String?
   hourlyRate      Decimal       @default(0) @db.Decimal(10, 2)
+  timezone        String        @default("UTC")
   rating          Float         @default(0)
   reviewCount     Int           @default(0)
   lessonCount     Int           @default(0)

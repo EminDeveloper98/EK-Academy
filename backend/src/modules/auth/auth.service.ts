@@ -50,7 +50,12 @@ export class AuthService {
       },
     });
 
-    const tokens = await this.generateTokens(user.id, user.email, user.role);
+    const tokens = await this.generateTokens(
+      user.id,
+      user.email,
+      user.role,
+      user.refreshTokenVersion + 1,
+    );
     await this.updateRefreshToken(user.id, tokens.refreshToken);
 
     return {
@@ -70,7 +75,12 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    const tokens = await this.generateTokens(user.id, user.email, user.role);
+    const tokens = await this.generateTokens(
+      user.id,
+      user.email,
+      user.role,
+      user.refreshTokenVersion + 1,
+    );
     await this.updateRefreshToken(user.id, tokens.refreshToken);
 
     return {
@@ -80,10 +90,10 @@ export class AuthService {
   }
 
   async refreshTokens(refreshToken: string) {
-    let payload: { sub: string; email: string; role: Role };
+    let payload: { sub: string; email: string; role: Role; refreshTokenVersion?: number };
 
     try {
-      payload = this.jwtService.verify<{ sub: string; email: string; role: Role }>(refreshToken, {
+      payload = this.jwtService.verify<{ sub: string; email: string; role: Role; refreshTokenVersion?: number }>(refreshToken, {
         secret: this.config.getOrThrow<string>('JWT_REFRESH_SECRET'),
       });
     } catch {
@@ -96,13 +106,17 @@ export class AuthService {
       if (!user || !user.isActive || !user.refreshToken) {
         throw new UnauthorizedException('Invalid refresh token');
       }
+      if ((payload.refreshTokenVersion ?? 0) !== user.refreshTokenVersion) {
+        throw new UnauthorizedException('Refresh token has been revoked');
+      }
 
       const isValid = await bcrypt.compare(refreshToken, user.refreshToken);
       if (!isValid) {
         throw new UnauthorizedException('Invalid refresh token');
       }
 
-      const tokens = await this.generateTokens(user.id, user.email, user.role);
+      const nextVersion = user.refreshTokenVersion + 1;
+      const tokens = await this.generateTokens(user.id, user.email, user.role, nextVersion);
       await this.updateRefreshToken(user.id, tokens.refreshToken);
       return tokens;
     };
@@ -124,7 +138,7 @@ export class AuthService {
   async logout(userId: string) {
     await this.prisma.user.update({
       where: { id: userId },
-      data: { refreshToken: null },
+      data: { refreshToken: null, refreshTokenVersion: { increment: 1 } },
     });
     return { message: 'Logged out successfully' };
   }
@@ -150,8 +164,14 @@ export class AuthService {
     return this.mapUser(user);
   }
 
-  private async generateTokens(userId: string, email: string, role: Role): Promise<AuthTokens> {
+  private async generateTokens(
+    userId: string,
+    email: string,
+    role: Role,
+    refreshTokenVersion: number,
+  ): Promise<AuthTokens> {
     const payload = { sub: userId, email, role };
+    const refreshPayload = { ...payload, refreshTokenVersion };
 
     const [accessToken, refreshToken] = await Promise.all([
       this.jwtService.signAsync(payload, {
@@ -159,7 +179,7 @@ export class AuthService {
         expiresIn: (this.config.get<string>('JWT_EXPIRES_IN') ||
           '15m') as `${number}${'s' | 'm' | 'h' | 'd'}`,
       }),
-      this.jwtService.signAsync(payload, {
+      this.jwtService.signAsync(refreshPayload, {
         secret: this.config.getOrThrow<string>('JWT_REFRESH_SECRET'),
         expiresIn: (this.config.get<string>('JWT_REFRESH_EXPIRES_IN') ||
           '7d') as `${number}${'s' | 'm' | 'h' | 'd'}`,
@@ -173,7 +193,7 @@ export class AuthService {
     const hashed = await bcrypt.hash(refreshToken, 10);
     await this.prisma.user.update({
       where: { id: userId },
-      data: { refreshToken: hashed },
+      data: { refreshToken: hashed, refreshTokenVersion: { increment: 1 } },
     });
   }
 

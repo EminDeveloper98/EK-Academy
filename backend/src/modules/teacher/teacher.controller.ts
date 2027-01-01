@@ -1,4 +1,4 @@
-import { Controller, Get, Patch, Body, UseGuards } from '@nestjs/common';
+import { Controller, Get, Patch, Body, Param, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { Role } from '@prisma/client';
 import { TeacherDashboardService } from './teacher.service';
@@ -7,6 +7,7 @@ import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { UpdateTeacherProfileDto } from './dto/update-teacher-profile.dto';
 import { UpdateTeacherScheduleDto } from './dto/update-teacher-schedule.dto';
+import { UpdateLessonStatusDto } from './dto/update-lesson-status.dto';
 
 @ApiTags('Teacher')
 @Controller('teacher')
@@ -26,6 +27,22 @@ export class TeacherController {
   @ApiOperation({ summary: 'Get teacher schedule' })
   getSchedule(@CurrentUser('sub') userId: string) {
     return this.teacherService.getSchedule(userId);
+  }
+
+  @Get('lessons')
+  @ApiOperation({ summary: 'Get teacher lessons' })
+  getLessons(@CurrentUser('sub') userId: string) {
+    return this.teacherService.getLessons(userId);
+  }
+
+  @Patch('lessons/:id/status')
+  @ApiOperation({ summary: 'Update lesson status' })
+  updateLessonStatus(
+    @Param('id') lessonId: string,
+    @CurrentUser('sub') userId: string,
+    @Body() dto: UpdateLessonStatusDto,
+  ) {
+    return this.teacherService.updateLessonStatus(userId, lessonId, dto.status);
   }
 
   @Get('profile')

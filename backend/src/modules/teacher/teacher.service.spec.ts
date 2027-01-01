@@ -1,4 +1,5 @@
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException } from '@nestjs/common';
+import { LessonStatus } from '@prisma/client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PrismaService } from '../../prisma/prisma.service';
 import { TeacherDashboardService } from './teacher.service';
@@ -18,6 +19,11 @@ describe('TeacherDashboardService', () => {
     },
     schedule: {
       findMany: vi.fn().mockResolvedValue([]),
+    },
+    lesson: {
+      findMany: vi.fn().mockResolvedValue([]),
+      findUnique: vi.fn(),
+      update: vi.fn(),
     },
     $transaction: vi.fn(async (callback: (tx: typeof transaction) => Promise<unknown>) =>
       callback(transaction),
@@ -56,6 +62,65 @@ describe('TeacherDashboardService', () => {
     ).rejects.toBeInstanceOf(BadRequestException);
 
     expect(prisma.$transaction).not.toHaveBeenCalled();
+  });
+
+  it('returns only lessons owned by the authenticated teacher', async () => {
+    prisma.teacher.findUnique.mockResolvedValue({ id: 'teacher-1' });
+    prisma.lesson.findMany.mockResolvedValue([{ id: 'lesson-1', teacherId: 'teacher-1' }]);
+
+    const result = await service.getLessons('teacher-user-1');
+
+    expect(result).toEqual([{ id: 'lesson-1', teacherId: 'teacher-1' }]);
+    expect(prisma.lesson.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { teacherId: 'teacher-1' } }),
+    );
+  });
+
+  it('rejects lesson status changes for another teacher', async () => {
+    prisma.teacher.findUnique.mockResolvedValue({ id: 'teacher-1' });
+    prisma.lesson.findUnique.mockResolvedValue({
+      id: 'lesson-1',
+      teacherId: 'teacher-2',
+      status: LessonStatus.SCHEDULED,
+      endTime: new Date('2020-01-01T00:00:00.000Z'),
+    });
+
+    await expect(
+      service.updateLessonStatus('teacher-user-1', 'lesson-1', LessonStatus.COMPLETED),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+  });
+
+  it('rejects changing a terminal lesson status', async () => {
+    prisma.teacher.findUnique.mockResolvedValue({ id: 'teacher-1' });
+    prisma.lesson.findUnique.mockResolvedValue({
+      id: 'lesson-1',
+      teacherId: 'teacher-1',
+      status: LessonStatus.COMPLETED,
+      endTime: new Date('2020-01-01T00:00:00.000Z'),
+    });
+
+    await expect(
+      service.updateLessonStatus('teacher-user-1', 'lesson-1', LessonStatus.CANCELLED),
+    ).rejects.toBeInstanceOf(ConflictException);
+  });
+
+  it('completes a scheduled lesson owned by the teacher', async () => {
+    prisma.teacher.findUnique.mockResolvedValue({ id: 'teacher-1' });
+    prisma.lesson.findUnique.mockResolvedValue({
+      id: 'lesson-1',
+      teacherId: 'teacher-1',
+      status: LessonStatus.SCHEDULED,
+      endTime: new Date('2020-01-01T00:00:00.000Z'),
+    });
+    prisma.lesson.update.mockResolvedValue({ id: 'lesson-1', status: LessonStatus.COMPLETED });
+
+    const result = await service.updateLessonStatus(
+      'teacher-user-1',
+      'lesson-1',
+      LessonStatus.COMPLETED,
+    );
+
+    expect(result).toEqual({ id: 'lesson-1', status: LessonStatus.COMPLETED });
   });
 
   it('rejects reversed schedule intervals', async () => {
