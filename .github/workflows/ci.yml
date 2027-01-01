@@ -2,8 +2,12 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/platform-improvements]
   pull_request:
+    branches: [main, feature/platform-improvements]
+
+permissions:
+  contents: read
 
 jobs:
   quality:
@@ -25,21 +29,38 @@ jobs:
           --health-retries=20
     env:
       DATABASE_URL: postgresql://ek_test:ek_test_password@127.0.0.1:54329/ek_academy_test
+      RUN_DB_INTEGRATION_TESTS: 'true'
 
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - run: npm ci --legacy-peer-deps
-      - run: npx prisma validate --schema backend/prisma/schema.prisma
-      - run: npx tsc -p backend/tsconfig.json --noEmit
-      - run: npx tsc -p frontend/tsconfig.json --noEmit
-      - run: npm run lint
-      - run: npm test
-      - run: npm run db:generate
-      - run: npm run build
-      - run: npx playwright install --with-deps chromium
-      - run: npx prisma migrate deploy --schema backend/prisma/schema.prisma
-      - run: npx playwright test
+          cache: yarn
+      - run: corepack enable
+      - run: yarn --version
+      - run: yarn install --immutable
+      - name: Validate Prisma schema
+        run: yarn workspace @ek-academy/backend prisma validate --schema prisma/schema.prisma
+      - name: Generate Prisma Client
+        run: yarn workspace @ek-academy/backend prisma:generate
+      - name: Apply database migrations
+        run: yarn workspace @ek-academy/backend prisma migrate deploy --schema prisma/schema.prisma
+      - name: Backend ESLint
+        run: yarn workspace @ek-academy/backend lint
+      - name: Backend TypeScript build
+        run: yarn workspace @ek-academy/backend build
+      - name: Backend unit and integration tests
+        run: yarn workspace @ek-academy/backend test
+      - name: Frontend ESLint
+        run: yarn workspace @ek-academy/frontend lint
+      - name: Frontend TypeScript check
+        run: yarn workspace @ek-academy/frontend exec tsc --noEmit
+      - name: Frontend tests
+        run: yarn workspace @ek-academy/frontend test --run
+      - name: Frontend build
+        run: yarn workspace @ek-academy/frontend build
+      - name: Install Playwright browser
+        run: yarn playwright install --with-deps chromium
+      - name: Playwright end-to-end tests
+        run: yarn test:e2e

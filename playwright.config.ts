@@ -19,7 +19,7 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: 'npm run dev --workspace=@ek-academy/backend',
+      command: 'yarn workspace @ek-academy/backend dev',
       url: 'http://127.0.0.1:3001/api/v1/health',
       reuseExistingServer: true,
       timeout: 120_000,
@@ -35,7 +35,7 @@ export default defineConfig({
       },
     },
     {
-      command: 'npm run dev --workspace=@ek-academy/frontend',
+      command: 'yarn workspace @ek-academy/frontend dev',
       url: 'http://127.0.0.1:3000',
       reuseExistingServer: true,
       timeout: 120_000,
